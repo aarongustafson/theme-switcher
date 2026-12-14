@@ -64,6 +64,7 @@ export class ThemeSwitcherElement extends FormMultiSwitchElement {
 		this._themePersistPendingValue = false;
 		this._themePendingStorage = null;
 		this._themeError = null;
+		this._themeInitialization = 0;
 		this._themeTextUpdate = false;
 		this._themeUpgradeProperties();
 		this.addEventListener('form-multi-switch:ready', (event) => {
@@ -565,6 +566,7 @@ export class ThemeSwitcherElement extends FormMultiSwitchElement {
 	_themeInitialize() {
 		if (!this.isConnected || !this._themeStarted || super.state !== 'ready')
 			return;
+		const initialization = ++this._themeInitialization;
 		this._themeError = null;
 		try {
 			if (!storageModes.includes(this.storage))
@@ -700,7 +702,8 @@ export class ThemeSwitcherElement extends FormMultiSwitchElement {
 			if (
 				!this.isConnected ||
 				!this._themeStarted ||
-				this.state !== 'ready'
+				this.state !== 'ready' ||
+				initialization !== this._themeInitialization
 			)
 				return;
 			this.dispatchEvent(

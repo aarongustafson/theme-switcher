@@ -501,7 +501,9 @@ only need one notification.
 Change events follow the native selection, styling hooks, and root `data-theme`
 update; persistence and peer synchronization can follow the event. The previous
 values are `null` on initialization. `theme-switcher:ready` follows each
-successful theme setup, including reconfiguration, but not a setup whose change
+successful theme setup, including reconfiguration, but not a superseded setup.
+Synchronous persistence reconfiguration reports readiness only for the latest
+setup. It also excludes a setup whose change
 listener disconnected the control or started another enhancement pass. Its detail contains the current selection
 (possibly `null` for an unsupported shared theme) and resolved theme.
 

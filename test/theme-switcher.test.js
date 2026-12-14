@@ -826,6 +826,26 @@ describe('theme-switcher', () => {
 		expect(control.value).toBe('system');
 	});
 
+	it('announces only the current setup when a change listener synchronously reloads storage', async () => {
+		localStorage.setItem('replacement-theme', 'dark');
+		const control = document.createElement('theme-switcher');
+		const ready = vi.fn();
+		control.addEventListener('theme-switcher:ready', ready);
+		control.addEventListener(
+			'theme-switcher:change',
+			() => {
+				control.storageKey = 'replacement-theme';
+			},
+			{ once: true },
+		);
+		await connect(control);
+		expect(ready).toHaveBeenCalledOnce();
+		expect(ready.mock.calls[0][0].detail.value).toBe('dark');
+		expect(control.value).toBe('dark');
+		expect(document.documentElement.dataset.theme).toBe('dark');
+		expect(localStorage.getItem('replacement-theme')).toBe('dark');
+	});
+
 	it('does not announce readiness after a change listener causes a theme configuration error', async () => {
 		const control = document.createElement('theme-switcher');
 		const states = [];

@@ -301,6 +301,46 @@ test('explicit choice label edits survive ignored default labels and refresh', a
 	).toBeChecked();
 });
 
+test('synchronous storage reconfiguration announces only the latest setup', async ({
+	page,
+}) => {
+	const control = await mount(page);
+	expect(
+		await control.evaluate(async (element) => {
+			const parent = element.parentNode;
+			element.remove();
+			localStorage.setItem('replacement-theme', 'dark');
+			const replacement = document.createElement('theme-switcher');
+			const values = [];
+			replacement.addEventListener('theme-switcher:ready', (event) =>
+				values.push(event.detail.value),
+			);
+			replacement.addEventListener(
+				'theme-switcher:change',
+				() => {
+					replacement.storageKey = 'replacement-theme';
+				},
+				{ once: true },
+			);
+			parent.append(replacement);
+			await replacement.ready;
+			return {
+				values,
+				value: replacement.value,
+				checked: replacement.querySelector('input:checked').value,
+				root: document.documentElement.dataset.theme,
+				saved: localStorage.getItem('replacement-theme'),
+			};
+		}),
+	).toEqual({
+		values: ['dark'],
+		value: 'dark',
+		checked: 'dark',
+		root: 'dark',
+		saved: 'dark',
+	});
+});
+
 test('reentrant configuration errors reject readiness without announcing ready and recover normally', async ({
 	page,
 }) => {
