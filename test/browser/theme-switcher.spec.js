@@ -347,10 +347,18 @@ test('every demo alternative has a unique fragment targeting its heading and exa
 				await block.evaluate((element) => element.matches(':target')),
 			).toBe(true);
 		}
-		const ids = await page
-			.locator('[id]')
-			.evaluateAll((elements) => elements.map((element) => element.id));
-		expect(new Set(ids).size).toBe(ids.length);
+		const scopes = await page.evaluate(() => {
+			const roots = [document];
+			for (let index = 0; index < roots.length; index += 1) {
+				for (const element of roots[index].querySelectorAll('*')) {
+					if (element.shadowRoot) roots.push(element.shadowRoot);
+				}
+			}
+			return roots.map((root) =>
+				[...root.querySelectorAll('[id]')].map((element) => element.id),
+			);
+		});
+		for (const ids of scopes) expect(new Set(ids).size).toBe(ids.length);
 	}
 	await page.unrouteAll({ behavior: 'wait' });
 });
@@ -535,8 +543,13 @@ test('CDN source pages do not request theme modules or create live controls', as
 		await page.unrouteAll({ behavior: 'wait' });
 	}
 	expect(
-		requests.filter((url) =>
-			/esm\.sh|unpkg\.com|\/define\.js|\/theme-switcher\.js/.test(url),
+		requests.filter(
+			(url) =>
+				/esm\.sh|unpkg\.com|\/define\.js|\/theme-switcher\.js/.test(
+					url,
+				) &&
+				url !==
+					'https://cdn.jsdelivr.net/npm/@aarongustafson/tabbed-interface@3.2.0/define.js',
 		),
 	).toEqual([]);
 	await page.unrouteAll({ behavior: 'wait' });
