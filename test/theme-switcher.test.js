@@ -633,6 +633,121 @@ describe('theme-switcher', () => {
 		expect(control.value).toBe('dark');
 	});
 
+	it('keeps reordered generated labels associated with their actual radio values', async () => {
+		const control = await connect();
+		control.value = 'dark';
+		const group = control.querySelector('fieldset');
+		const dark = control.querySelector('input[value="dark"]');
+		const system = control.querySelector('input[value="system"]');
+		group.insertBefore(dark.closest('label'), system.closest('label'));
+		await control.refresh();
+		const radios = [...control.querySelectorAll('input')];
+		dark.focus();
+		const change = vi.fn();
+		control.addEventListener('theme-switcher:change', change);
+		control.darkLabel = 'Night';
+		await control.ready;
+		expect(control.querySelector('fieldset')).toBe(group);
+		expect([...control.querySelectorAll('input')]).toEqual(radios);
+		expect(document.activeElement).toBe(dark);
+		expect(
+			radios.map((input) => [
+				input.value,
+				input
+					.closest('label')
+					.querySelector('[data-multi-switch-label]').textContent,
+			]),
+		).toEqual([
+			['dark', 'Night'],
+			['system', 'System'],
+			['light', 'Light'],
+		]);
+		expect(control.value).toBe('dark');
+		expect(change).not.toHaveBeenCalled();
+		system.click();
+		expect(control.value).toBe('system');
+		expect(document.documentElement.dataset.theme).toBe('system');
+		expect(localStorage.getItem('theme-switcher')).toBe('system');
+	});
+
+	it.each(['unexpected', 'duplicate', 'additional'])(
+		'uses validated generated configuration when relabeling %s DOM values',
+		async (mutation) => {
+			const control = await connect();
+			const group = control.querySelector('fieldset');
+			const dark = control.querySelector('input[value="dark"]');
+			if (mutation === 'additional') {
+				const extra = dark.closest('label').cloneNode(true);
+				extra.querySelector('input').value = 'sepia';
+				group.append(extra);
+				await control.refresh();
+			} else {
+				dark.value = mutation === 'duplicate' ? 'system' : 'sepia';
+				await expect(control.refresh()).rejects.toThrow(
+					mutation === 'duplicate' ? /unique/ : /system.*light.*dark/,
+				);
+			}
+			control.darkLabel = 'Night';
+			await control.ready;
+			expect(control.querySelector('fieldset')).not.toBe(group);
+			expect(
+				[...control.querySelectorAll('input')].map(
+					(input) => input.value,
+				),
+			).toEqual(['system', 'light', 'dark']);
+			expect(
+				control.querySelector(
+					'[data-value="dark"] [data-multi-switch-label]',
+				).textContent,
+			).toBe('Night');
+			expect(control.state).toBe('ready');
+		},
+	);
+
+	it.each([false, true])(
+		'keeps detached choice replacements generated after reconnect (recovering %s)',
+		async (recovering) => {
+			const control = await connect();
+			control.value = 'dark';
+			control.remove();
+			const group = control.querySelector('fieldset');
+			const markup = group.outerHTML;
+			const event = vi.fn();
+			for (const name of ['ready', 'change', 'error'])
+				control.addEventListener(`theme-switcher:${name}`, event);
+			const choices = [
+				...themesForTest(),
+				{ value: 'sepia', label: 'Sepia' },
+			];
+			control.setAttribute(
+				'choices',
+				JSON.stringify(
+					recovering
+						? choices.filter((choice) => choice.value !== 'light')
+						: choices,
+				),
+			);
+			expect(group.outerHTML).toBe(markup);
+			expect(event).not.toHaveBeenCalled();
+			expect(document.documentElement.dataset.theme).toBe('dark');
+			if (recovering) {
+				document.body.append(control);
+				await expect(control.ready).rejects.toThrow(
+					/system|light|dark/,
+				);
+				expect(document.documentElement.dataset.theme).toBe('dark');
+				control.setAttribute('choices', JSON.stringify(choices));
+				await control.ready;
+			} else await connect(control);
+			expect(control.querySelector('fieldset')).not.toBe(group);
+			control.setAttribute('value', 'light');
+			await control.ready;
+			expect(control.value).toBe('light');
+			expect(document.documentElement.dataset.theme).toBe('light');
+			expect(localStorage.getItem('theme-switcher')).toBe('light');
+		},
+	);
+
 	it('reports removed detached boolean overrides without changing retained native options', async () => {
 		const control = document.createElement('theme-switcher');
 		control.disabled = true;

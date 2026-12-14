@@ -229,6 +229,8 @@ their reflected attributes while detached; retained native controls update on
 connection. Enhancement starts on connection. The existing
 startup rule for `value` still applies: assignments before initial theme setup
 are ignored rather than overriding saved or authored preferences.
+`choices` edits made while detached take effect on reconnection. The replacement
+remains a generated group, including its live `value` attribute behavior.
 
 Disabling a control preserves its selection and the applied page theme.
 Re-enabling it restores native form submission of the checked value. An
@@ -282,6 +284,7 @@ Changing the generated group’s `label`, `name`, or default choice labels updat
 the existing legend, text, and radios on the next enhancement pass. It preserves
 nodes, keyboard focus, the current theme, and native reset defaults without
 emitting a theme change solely for a text edit. Await the new `ready` promise.
+Reordering generated labels keeps their text associated with each radio’s value.
 Choice-label overrides don’t replace authored labels or custom `choices` labels.
 Edit those labels directly, or update your explicit configuration instead.
 

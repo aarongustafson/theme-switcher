@@ -243,6 +243,113 @@ test('live text changes preserve the focused native radio and generated nodes', 
 	).toBeFocused();
 });
 
+test('reordered generated labels keep their actual theme values after live relabeling', async ({
+	page,
+}) => {
+	const control = await mount(page);
+	expect(
+		await control.evaluate(async (element) => {
+			const group = element.querySelector('fieldset');
+			const dark = element.querySelector('input[value="dark"]');
+			const system = element.querySelector('input[value="system"]');
+			group.insertBefore(dark.closest('label'), system.closest('label'));
+			await element.refresh();
+			const radios = [...element.querySelectorAll('input')];
+			const text = dark
+				.closest('label')
+				.querySelector('[data-multi-switch-label]').firstChild;
+			dark.focus();
+			element.darkLabel = 'Night';
+			await element.ready;
+			return {
+				group: element.querySelector('fieldset') === group,
+				radios: [...element.querySelectorAll('input')].every(
+					(input, index) => input === radios[index],
+				),
+				text:
+					dark
+						.closest('label')
+						.querySelector('[data-multi-switch-label]')
+						.firstChild === text,
+				focused: document.activeElement === dark,
+			};
+		}),
+	).toEqual({ group: true, radios: true, text: true, focused: true });
+	const night = control.getByRole('radio', { name: 'Night', exact: true });
+	await expect(night).toHaveAttribute('value', 'dark');
+	await night.focus();
+	await page.keyboard.press('Space');
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+	const system = control.getByRole('radio', { name: 'System', exact: true });
+	await expect(system).toHaveAttribute('value', 'system');
+	await system.focus();
+	await page.keyboard.press('Space');
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'system');
+	expect(
+		await control.evaluate((element) =>
+			localStorage.getItem(element.storageKey),
+		),
+	).toBe('system');
+});
+
+test('detached generated choices reconnect with working value attributes and persistence', async ({
+	page,
+}) => {
+	const control = await mount(page);
+	expect(
+		await control.evaluate(async (element) => {
+			element.value = 'dark';
+			const parent = element.parentNode;
+			const next = element.nextSibling;
+			const group = element.querySelector('fieldset');
+			element.remove();
+			const markup = group.outerHTML;
+			const events = [];
+			const record = (event) => events.push(event.type);
+			for (const name of ['ready', 'change', 'error'])
+				element.addEventListener(`theme-switcher:${name}`, record);
+			element.setAttribute(
+				'choices',
+				JSON.stringify(
+					['system', 'light', 'dark', 'sepia'].map((value) => ({
+						value,
+						label: value === 'sepia' ? 'Sepia' : value,
+					})),
+				),
+			);
+			const detached = {
+				unchanged: group.outerHTML === markup,
+				events: [...events],
+				root: document.documentElement.dataset.theme,
+			};
+			for (const name of ['ready', 'change', 'error'])
+				element.removeEventListener(`theme-switcher:${name}`, record);
+			parent.insertBefore(element, next);
+			await element.ready;
+			element.setAttribute('value', 'light');
+			await element.ready;
+			return {
+				detached,
+				replaced: element.querySelector('fieldset') !== group,
+				value: element.value,
+				resolved: element.resolvedTheme,
+				root: document.documentElement.dataset.theme,
+				saved: localStorage.getItem(element.storageKey),
+			};
+		}),
+	).toEqual({
+		detached: { unchanged: true, events: [], root: 'dark' },
+		replaced: true,
+		value: 'light',
+		resolved: 'light',
+		root: 'light',
+		saved: 'light',
+	});
+	await expect(
+		control.getByRole('radio', { name: 'Sepia', exact: true }),
+	).toHaveCount(1);
+});
+
 test('first drop-in example starts empty and upgrades to a working generated group', async ({
 	page,
 }) => {

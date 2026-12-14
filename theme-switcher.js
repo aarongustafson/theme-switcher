@@ -253,6 +253,11 @@ export class ThemeSwitcherElement extends FormMultiSwitchElement {
 				this._themeInitialize();
 			return;
 		}
+		if (
+			['choices', 'name', 'label'].includes(name) &&
+			!this._themeAuthored()
+		)
+			this._themeGenerating = true;
 		if (!this.isConnected) {
 			if (name === 'disabled') this._disabledControlled = true;
 			if (name === 'required') this._requiredControlled = true;
@@ -272,11 +277,6 @@ export class ThemeSwitcherElement extends FormMultiSwitchElement {
 					this._themeSelection ??
 					this._themePendingValue;
 		}
-		if (
-			['choices', 'name', 'label'].includes(name) &&
-			!this._themeAuthored()
-		)
-			this._themeGenerating = true;
 		super.attributeChangedCallback(name, oldValue, newValue);
 		if (
 			name === 'value' &&
@@ -458,9 +458,23 @@ export class ThemeSwitcherElement extends FormMultiSwitchElement {
 			const labels = this._labels.map((node) =>
 				node.querySelector('[data-multi-switch-label]'),
 			);
+			const inputs = new Set(
+				this._generatedFieldset.querySelectorAll('input[type="radio"]'),
+			);
+			const values = new Set(this._inputs.map((input) => input.value));
 			if (
 				legend &&
 				labels.every(Boolean) &&
+				labels.length === previous.length &&
+				this._inputs.length === previous.length &&
+				inputs.size === previous.length &&
+				values.size === previous.length &&
+				this._inputs.every(
+					(input, index) =>
+						inputs.has(input) &&
+						input.labels.length === 1 &&
+						input.labels[0] === this._labels[index],
+				) &&
 				name?.trim() &&
 				label?.trim() &&
 				Array.isArray(choices) &&
@@ -474,9 +488,17 @@ export class ThemeSwitcherElement extends FormMultiSwitchElement {
 							: choice.value) === previous[index].value &&
 						(choice.disabled === undefined ||
 							typeof choice.disabled === 'boolean') &&
-						(choice.disabled ?? false) === previous[index].disabled,
+						(choice.disabled ?? false) ===
+							previous[index].disabled &&
+						values.has(previous[index].value),
 				)
 			) {
+				const choicesByValue = new Map(
+					choices.map((choice, index) => [
+						previous[index].value,
+						choice,
+					]),
+				);
 				const updateText = (node, text) => {
 					if (
 						node.childNodes.length === 1 &&
@@ -488,7 +510,10 @@ export class ThemeSwitcherElement extends FormMultiSwitchElement {
 				updateText(legend, label);
 				this._inputs.forEach((input, index) => {
 					input.name = name;
-					updateText(labels[index], choices[index].label);
+					updateText(
+						labels[index],
+						choicesByValue.get(input.value).label,
+					);
 				});
 				this._signature = JSON.stringify([
 					name,
