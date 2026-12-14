@@ -4,11 +4,31 @@ const documents = new WeakMap();
 const themes = ['system', 'light', 'dark'];
 const labelAttributes = ['system-label', 'light-label', 'dark-label'];
 const storageModes = ['local', 'none'];
+const configurationProperties = [
+	'name',
+	'label',
+	'disabled',
+	'readOnly',
+	'required',
+	'iconOnly',
+	'script',
+	'storageKey',
+	'storage',
+	'cookie',
+	'cookieMaxAge',
+	'systemLabel',
+	'lightLabel',
+	'darkLabel',
+	'value',
+];
 const cookieName = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
 let sequence = 0;
 
 /**
  * A light-DOM theme preference control with native radio semantics.
+ * Primitive configuration replays during upgrade without enhancing detached
+ * elements. Generated text updates preserve native controls and reset defaults.
+ * Theme notifications bubble, but are neither composed nor cancelable.
  * @element theme-switcher
  * @extends FormMultiSwitchElement
  */
@@ -44,6 +64,8 @@ export class ThemeSwitcherElement extends FormMultiSwitchElement {
 		this._themePersistPendingValue = false;
 		this._themePendingStorage = null;
 		this._themeError = null;
+		this._themeTextUpdate = false;
+		this._themeUpgradeProperties();
 		this.addEventListener('form-multi-switch:ready', (event) => {
 			if (event.target === this) this._themeInitialize();
 		});
@@ -60,23 +82,7 @@ export class ThemeSwitcherElement extends FormMultiSwitchElement {
 		const { signal } = this._themeSession;
 		const start = () => {
 			this._themePreparing = true;
-			for (const property of [
-				'name',
-				'label',
-				'storageKey',
-				'storage',
-				'cookie',
-				'cookieMaxAge',
-				'systemLabel',
-				'lightLabel',
-				'darkLabel',
-			]) {
-				if (Object.prototype.hasOwnProperty.call(this, property)) {
-					const value = this[property];
-					delete this[property];
-					this[property] = value;
-				}
-			}
+			this._themeUpgradeProperties();
 			if (!this.querySelector('fieldset')) {
 				this._themeGenerating = true;
 				if (!this.hasAttribute('name'))
@@ -221,7 +227,9 @@ export class ThemeSwitcherElement extends FormMultiSwitchElement {
 	attributeChangedCallback(name, oldValue, newValue) {
 		if (oldValue === newValue || this._themePreparing) return;
 		if (name === 'choices' && !this._themeWritingChoices)
-			this._themeDefaultChoices = false;
+			this._themeDefaultChoices = this._themeTextUpdate = false;
+		if (['name', 'label', ...labelAttributes].includes(name))
+			this._themeTextUpdate = true;
 		if (labelAttributes.includes(name)) {
 			if (this._themeDefaultChoices && !this._themeAuthored()) {
 				if (!this._themePersistPendingValue)
@@ -245,7 +253,13 @@ export class ThemeSwitcherElement extends FormMultiSwitchElement {
 				this._themeInitialize();
 			return;
 		}
-		if (this.isConnected && !this._themeStarted) return;
+		if (!this.isConnected) {
+			if (name === 'disabled') this._disabledControlled = true;
+			if (name === 'required') this._requiredControlled = true;
+			if (name === 'value') this._defaultApplied = false;
+			return;
+		}
+		if (!this._themeStarted) return;
 		if (
 			['name', 'label'].includes(name) &&
 			!this._themeConfiguring &&
@@ -284,9 +298,11 @@ export class ThemeSwitcherElement extends FormMultiSwitchElement {
 		}
 	}
 
+	/** Checked native selection; may remain readable while detached. */
 	get value() {
 		return super.value;
 	}
+	/** Apply an offered preference after setup; initial assignments stay ignored. */
 	set value(value) {
 		if (typeof value !== 'string' || !value.trim())
 			throw new TypeError('A theme value must be a nonempty string.');
@@ -302,6 +318,22 @@ export class ThemeSwitcherElement extends FormMultiSwitchElement {
 	}
 	get resolvedTheme() {
 		return this._themeResolved;
+	}
+	get disabled() {
+		return !this.isConnected && this._disabledControlled
+			? this.hasAttribute('disabled')
+			: super.disabled;
+	}
+	set disabled(value) {
+		super.disabled = value;
+	}
+	get required() {
+		return !this.isConnected && this._requiredControlled
+			? this.hasAttribute('required')
+			: super.required;
+	}
+	set required(value) {
+		super.required = value;
 	}
 	get storageKey() {
 		return this.getAttribute('storage-key') ?? 'theme-switcher';
@@ -381,10 +413,95 @@ export class ThemeSwitcherElement extends FormMultiSwitchElement {
 		this._themeConfiguring = true;
 		try {
 			super.configure(configuration);
+			this._themeTextUpdate = false;
 			this._themeGenerating = true;
 		} finally {
 			this._themeConfiguring = false;
 		}
+	}
+
+	_themeUpgradeProperties() {
+		for (const property of configurationProperties) {
+			if (Object.prototype.hasOwnProperty.call(this, property)) {
+				const value = this[property];
+				delete this[property];
+				this[property] = value;
+			}
+		}
+	}
+
+	_applyOptions() {
+		if (this.isConnected) super._applyOptions();
+	}
+
+	_sync() {
+		if (this.isConnected) super._sync();
+	}
+
+	_prepare() {
+		if (
+			this._themeTextUpdate &&
+			this._generatedFieldset &&
+			this._signature !== null &&
+			!this._themeAuthored()
+		) {
+			const name = this.getAttribute('name');
+			const label = this.getAttribute('label');
+			let choices;
+			try {
+				choices = JSON.parse(this.getAttribute('choices'));
+			} catch {
+				// Let the base configuration path report malformed JSON.
+			}
+			const previous = JSON.parse(this._signature)[2];
+			const legend = this._generatedFieldset.querySelector('legend');
+			const labels = this._labels.map((node) =>
+				node.querySelector('[data-multi-switch-label]'),
+			);
+			if (
+				legend &&
+				labels.every(Boolean) &&
+				name?.trim() &&
+				label?.trim() &&
+				Array.isArray(choices) &&
+				choices.length === previous.length &&
+				choices.every(
+					(choice, index) =>
+						typeof choice?.label === 'string' &&
+						choice.label.trim() &&
+						(choice.value === undefined
+							? choice.label
+							: choice.value) === previous[index].value &&
+						(choice.disabled === undefined ||
+							typeof choice.disabled === 'boolean') &&
+						(choice.disabled ?? false) === previous[index].disabled,
+				)
+			) {
+				const updateText = (node, text) => {
+					if (
+						node.childNodes.length === 1 &&
+						node.firstChild.nodeType === 3
+					)
+						node.firstChild.data = text;
+					else node.textContent = text;
+				};
+				updateText(legend, label);
+				this._inputs.forEach((input, index) => {
+					input.name = name;
+					updateText(labels[index], choices[index].label);
+				});
+				this._signature = JSON.stringify([
+					name,
+					label,
+					choices.map((choice, index) => ({
+						...previous[index],
+						label: choice.label,
+					})),
+				]);
+			}
+		}
+		this._themeTextUpdate = false;
+		super._prepare();
 	}
 
 	_themeLabel(attribute, value) {
@@ -421,6 +538,8 @@ export class ThemeSwitcherElement extends FormMultiSwitchElement {
 	}
 
 	_themeInitialize() {
+		if (!this.isConnected || !this._themeStarted || super.state !== 'ready')
+			return;
 		this._themeError = null;
 		try {
 			if (!storageModes.includes(this.storage))
@@ -553,6 +672,12 @@ export class ThemeSwitcherElement extends FormMultiSwitchElement {
 							this.cookie !== null &&
 							saved != null),
 				);
+			if (
+				!this.isConnected ||
+				!this._themeStarted ||
+				super.state !== 'ready'
+			)
+				return;
 			this.dispatchEvent(
 				new CustomEvent('theme-switcher:ready', {
 					bubbles: true,

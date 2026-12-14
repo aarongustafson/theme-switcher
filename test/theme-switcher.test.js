@@ -568,6 +568,164 @@ describe('theme-switcher', () => {
 		expect(document.documentElement.dataset.theme).toBe('light');
 	});
 
+	it('updates generated labels and names in place without losing focus, defaults, or theme', async () => {
+		const control = await connect();
+		control.value = 'dark';
+		const group = control.querySelector('fieldset');
+		const legend = control.querySelector('legend');
+		const input = control.querySelector('input[value="dark"]');
+		const text = control.querySelector(
+			'[data-value="dark"] span',
+		).firstChild;
+		input.focus();
+		const change = vi.fn();
+		control.addEventListener('theme-switcher:change', change);
+		control.darkLabel = 'Nuit <b>calme</b>';
+		control.label = 'Thème du site';
+		control.name = 'site-theme';
+		await control.ready;
+		expect(control.querySelector('fieldset')).toBe(group);
+		expect(control.querySelector('legend')).toBe(legend);
+		expect(control.querySelector('input[value="dark"]')).toBe(input);
+		expect(
+			control.querySelector('[data-value="dark"] span').firstChild,
+		).toBe(text);
+		expect(text.data).toBe('Nuit <b>calme</b>');
+		expect(control.querySelector('b')).toBeNull();
+		expect(legend.textContent).toBe('Thème du site');
+		expect(input.name).toBe('site-theme');
+		expect(document.activeElement).toBe(input);
+		expect(input.defaultChecked).toBe(false);
+		expect(control.value).toBe('dark');
+		expect(document.documentElement.dataset.theme).toBe('dark');
+		expect(localStorage.getItem('theme-switcher')).toBe('dark');
+		expect(change).not.toHaveBeenCalled();
+		await control.refresh();
+		expect(control.querySelector('fieldset')).toBe(group);
+	});
+
+	it('reflects detached options without mutating retained controls or emitting events', async () => {
+		const control = await connect();
+		control.value = 'dark';
+		const group = control.querySelector('fieldset');
+		const input = control.querySelector('input');
+		control.remove();
+		const markup = group.outerHTML;
+		const event = vi.fn();
+		for (const name of ['ready', 'change', 'error'])
+			control.addEventListener(`theme-switcher:${name}`, event);
+		control.disabled = true;
+		control.required = true;
+		control.readOnly = true;
+		control.iconOnly = true;
+		control.setAttribute('value', 'light');
+		control.darkLabel = 'Nuit';
+		expect(control.hasAttribute('disabled')).toBe(true);
+		expect(control.hasAttribute('required')).toBe(true);
+		expect(group.outerHTML).toBe(markup);
+		expect(control.querySelector('input')).toBe(input);
+		expect(control.state).toBe('pending');
+		expect(control.resolvedTheme).toBeNull();
+		expect(event).not.toHaveBeenCalled();
+		await connect(control);
+		expect(control.disabled).toBe(true);
+		expect(control.required).toBe(true);
+		expect(control.value).toBe('dark');
+	});
+
+	it('reports removed detached boolean overrides without changing retained native options', async () => {
+		const control = document.createElement('theme-switcher');
+		control.disabled = true;
+		control.required = true;
+		await connect(control);
+		const group = control.querySelector('fieldset');
+		const input = control.querySelector('input');
+		control.remove();
+		control.disabled = false;
+		control.removeAttribute('required');
+		expect(control.disabled).toBe(false);
+		expect(control.required).toBe(false);
+		expect(group.disabled).toBe(true);
+		expect(input.required).toBe(true);
+		await connect(control);
+		expect(group.disabled).toBe(false);
+		expect(input.required).toBe(false);
+	});
+
+	it('keeps authored labels and controls when localization attributes change', async () => {
+		const control = await connect(authored());
+		control.value = 'dark';
+		const group = control.querySelector('fieldset');
+		const input = control.querySelector('input[value="dark"]');
+		input.focus();
+		const markup = group.outerHTML;
+		control.label = 'Ignored';
+		control.systemLabel = 'Appareil';
+		control.lightLabel = 'Clair';
+		control.darkLabel = 'Sombre';
+		await control.ready;
+		expect(group.outerHTML).toBe(markup);
+		expect(control.querySelector('fieldset')).toBe(group);
+		expect(document.activeElement).toBe(input);
+		expect(control.label).toBe('Appearance');
+		expect(control.value).toBe('dark');
+	});
+
+	it('can relabel after authors replace generated label containers', async () => {
+		const control = await connect();
+		control
+			.querySelector('[data-value="dark"] span')
+			.replaceWith(document.createTextNode('Night'));
+		control.darkLabel = 'Nuit';
+		await control.ready;
+		expect(
+			control.querySelector('[data-value="dark"] span').textContent,
+		).toBe('Nuit');
+		expect(control.value).toBe('system');
+	});
+
+	it('does not announce theme readiness after a change listener disconnects it', async () => {
+		const control = document.createElement('theme-switcher');
+		const ready = vi.fn();
+		control.addEventListener('theme-switcher:ready', ready);
+		control.addEventListener(
+			'theme-switcher:change',
+			() => control.remove(),
+			{
+				once: true,
+			},
+		);
+		document.body.append(control);
+		await control.ready;
+		expect(control.isConnected).toBe(false);
+		expect(control.state).toBe('pending');
+		expect(control.resolvedTheme).toBeNull();
+		expect(ready).not.toHaveBeenCalled();
+		await connect(control);
+		expect(ready).toHaveBeenCalledOnce();
+	});
+
+	it('does not announce obsolete readiness when a change listener reconfigures it', async () => {
+		const control = document.createElement('theme-switcher');
+		const states = [];
+		control.addEventListener('theme-switcher:ready', () =>
+			states.push(control.state),
+		);
+		control.addEventListener(
+			'theme-switcher:change',
+			() => {
+				control.label = 'Updated appearance';
+			},
+			{ once: true },
+		);
+		await connect(control);
+		await control.ready;
+		expect(states).toEqual(['ready']);
+		expect(control.querySelector('legend').textContent).toBe(
+			'Updated appearance',
+		);
+	});
+
 	it('applies inherited configure calls and supports recovery after invalid theme choices', async () => {
 		const control = await connect();
 		control.configure({

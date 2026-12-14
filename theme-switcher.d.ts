@@ -38,7 +38,9 @@ export interface ThemeReadyDetail {
 
 export class ThemeSwitcherElement extends FormMultiSwitchElement {
 	static readonly observedAttributes: string[];
-	/** Current selection; null before setup or if this control lacks the page theme. */
+	/** Checked native selection, including authored/retained radios while detached.
+	 * Null for an empty uninitialized control or if this control lacks the page theme.
+	 */
 	get value(): string | null;
 	/** Apply and save an offered theme without changing the reset default.
 	 * Assignments before initial theme setup are ignored. After initial readiness,
@@ -46,8 +48,14 @@ export class ThemeSwitcherElement extends FormMultiSwitchElement {
 	 * rejects an unsupported queued value. Ready-state assignments throw instead.
 	 */
 	set value(value: string);
-	/** System resolves to light/dark; custom theme values pass through unchanged. */
+	/** System resolves to light/dark; custom themes pass through. Null before
+	 * theme setup and after disconnection.
+	 */
 	readonly resolvedTheme: string | null;
+	/** Detached overrides read their reflected attribute; native options apply on connection. */
+	disabled: boolean;
+	/** Detached overrides read their reflected attribute; native options apply on connection. */
+	required: boolean;
 	get storageKey(): string;
 	set storageKey(value: string | null | undefined);
 	get storage(): ThemeStorage;
@@ -63,7 +71,9 @@ export class ThemeSwitcherElement extends FormMultiSwitchElement {
 	set lightLabel(value: string | null | undefined);
 	get darkLabel(): string;
 	set darkLabel(value: string | null | undefined);
-	/** Includes theme configuration errors; storage failures are nonfatal. */
+	/** Includes theme configuration errors; storage failures are nonfatal.
+	 * Disconnect returns to pending unless a theme configuration error remains.
+	 */
 	readonly state: 'pending' | 'loading' | 'ready' | 'error';
 	/** Resolves after native enhancement and theme setup; rejects on invalid configuration. */
 	readonly ready: Promise<void>;

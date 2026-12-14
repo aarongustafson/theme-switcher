@@ -96,6 +96,153 @@ async function mount(page, authored, external) {
 	return page.locator('#control');
 }
 
+test('replays every primitive property on detached upgrade without rendering or events', async ({
+	page,
+}) => {
+	await mount(page);
+	const result = await page.evaluate(async () => {
+		document.querySelector('#control').remove();
+		document.documentElement.dataset.theme = 'dark';
+		const { ThemeSwitcherElement } = await import(
+			new URL('/theme-switcher.js', location.href).href
+		);
+		const element = document.createElement('detached-theme-switcher');
+		const values = {
+			name: 'site-theme',
+			label: 'Thème',
+			disabled: true,
+			readOnly: true,
+			required: true,
+			iconOnly: true,
+			script: './behavior.js',
+			storageKey: 'site-theme',
+			storage: 'none',
+			cookie: true,
+			cookieMaxAge: 86400,
+			systemLabel: 'Appareil',
+			lightLabel: 'Clair',
+			darkLabel: 'Sombre',
+			value: 'light',
+		};
+		Object.assign(element, values);
+		const events = [];
+		for (const name of ['ready', 'change', 'error'])
+			element.addEventListener(`theme-switcher:${name}`, () =>
+				events.push(name),
+			);
+		customElements.define(
+			'detached-theme-switcher',
+			class extends ThemeSwitcherElement {},
+		);
+		customElements.upgrade(element);
+		const detached = {
+			shadowing: Object.keys(values).filter((key) =>
+				Object.hasOwn(element, key),
+			),
+			attributes: Object.fromEntries(
+				[...element.attributes].map(({ name, value }) => [name, value]),
+			),
+			children: element.childElementCount,
+			state: element.state,
+			resolved: element.resolvedTheme,
+			theme: document.documentElement.dataset.theme,
+			events: [...events],
+		};
+		element.script = null;
+		document.body.append(element);
+		await element.ready;
+		return {
+			detached,
+			label: element.querySelector('legend').textContent,
+			labels: [
+				...element.querySelectorAll('[data-multi-switch-label]'),
+			].map((node) => node.textContent),
+			value: element.value,
+			disabled: element.querySelector('fieldset').disabled,
+			required: [...element.querySelectorAll('input')].every(
+				(input) => input.required,
+			),
+		};
+	});
+	expect(result.detached).toEqual({
+		shadowing: [],
+		attributes: {
+			name: 'site-theme',
+			label: 'Thème',
+			disabled: '',
+			readonly: '',
+			required: '',
+			'icon-only': '',
+			script: './behavior.js',
+			'storage-key': 'site-theme',
+			storage: 'none',
+			cookie: '',
+			'cookie-max-age': '86400',
+			'system-label': 'Appareil',
+			'light-label': 'Clair',
+			'dark-label': 'Sombre',
+		},
+		children: 0,
+		state: 'pending',
+		resolved: null,
+		theme: 'dark',
+		events: [],
+	});
+	expect(result.label).toBe('Thème');
+	expect(result.labels).toEqual(['Appareil', 'Clair', 'Sombre']);
+	expect(result.value).toBe('system');
+	expect(result.disabled).toBe(true);
+	expect(result.required).toBe(true);
+});
+
+test('live text changes preserve the focused native radio and generated nodes', async ({
+	page,
+}) => {
+	const control = await mount(page);
+	const dark = control.getByRole('radio', { name: 'Dark', exact: true });
+	await dark.focus();
+	await page.keyboard.press('Space');
+	expect(
+		await control.evaluate(async (element) => {
+			const group = element.querySelector('fieldset');
+			const legend = element.querySelector('legend');
+			const radio = element.querySelector('[value="dark"]');
+			const text = element.querySelector(
+				'[data-value="dark"] span',
+			).firstChild;
+			element.darkLabel = 'Sombre — un libellé plus long';
+			element.label = 'Thème du site';
+			element.name = 'site-theme';
+			await element.ready;
+			return {
+				group: element.querySelector('fieldset') === group,
+				legend: element.querySelector('legend') === legend,
+				radio: element.querySelector('[value="dark"]') === radio,
+				text:
+					element.querySelector('[data-value="dark"] span')
+						.firstChild === text,
+				focused: document.activeElement === radio,
+				value: element.value,
+				label: text.data,
+			};
+		}),
+	).toEqual({
+		group: true,
+		legend: true,
+		radio: true,
+		text: true,
+		focused: true,
+		value: 'dark',
+		label: 'Sombre — un libellé plus long',
+	});
+	await expect(
+		control.getByRole('group', { name: 'Thème du site' }),
+	).toBeVisible();
+	await expect(
+		control.getByRole('radio', { name: 'Sombre — un libellé plus long' }),
+	).toBeFocused();
+});
+
 test('first drop-in example starts empty and upgrades to a working generated group', async ({
 	page,
 }) => {

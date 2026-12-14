@@ -200,6 +200,36 @@ See the
 [`<form-multi-switch>` API](https://github.com/aarongustafson/form-multi-switch#attributes-and-properties)
 for inherited configuration, choice formats, methods, and behavior modules.
 
+All primitive configuration in the table has a getter and setter; `choices`
+remains authored JSON or an array passed to `configure()`, not a serialized
+array property. Properties reflect to their matching attributes, except `value`,
+which changes the live selection. Boolean attributes use presence semantics:
+`disabled="false"` still disables the control; assign `disabled = false` to
+remove it.
+
+`storageKey` and `storage` return their authored values or the defaults above.
+Their setters accept `null` or `undefined` to restore those defaults; invalid
+nonempty-key or storage-mode assignments throw. `cookie` returns the effective
+cookie name or `null`. Assign a name, `true` for the storage key, or
+`false`/`null`/`undefined` to disable it. `cookieMaxAge` accepts a positive safe
+integer; remove the attribute to restore its default. Invalid persistence
+attributes report configuration errors during setup when that setting is in use.
+
+`name`, `label`, and `script` accept strings or `null`/`undefined` to remove
+their attributes. Generated groups need a nonempty name and label; connection
+supplies their defaults when those attributes are absent. With authored markup,
+`name` and `label` read the native group instead. `script` returns its authored
+URL or `null`; it follows the base component’s module validation and cleanup.
+
+Properties assigned before definition replay through their setters during
+upgrade, including a detached `customElements.upgrade(element)`. Detached
+configuration changes reflect attributes without rendering, loading modules,
+or emitting theme events. Explicit `disabled` and `required` overrides read
+their reflected attributes while detached; retained native controls update on
+connection. Enhancement starts on connection. The existing
+startup rule for `value` still applies: assignments before initial theme setup
+are ignored rather than overriding saved or authored preferences.
+
 Disabling a control preserves its selection and the applied page theme.
 Re-enabling it restores native form submission of the checked value. An
 individually disabled checked choice stays selected until you choose an enabled
@@ -241,6 +271,19 @@ a wrapper, or set them directly on the component to override its context:
 
 The [label demos](demo/index.html#application-vocabulary) show application
 vocabulary, French labels, and Arabic right-to-left layout.
+
+The choice-label getters return the authored string or their English default.
+Assign a string to change one, or `null`/`undefined` to remove the override.
+Labels are plain text, never HTML. Empty or whitespace-only generated labels
+fail configuration validation; correct the label and await `ready` to recover.
+`lang` and `dir` don’t translate text, and the runtime has no language catalog.
+
+Changing the generated group’s `label`, `name`, or default choice labels updates
+the existing legend, text, and radios on the next enhancement pass. It preserves
+nodes, keyboard focus, the current theme, and native reset defaults without
+emitting a theme change solely for a text edit. Await the new `ready` promise.
+Choice-label overrides don’t replace authored labels or custom `choices` labels.
+Edit those labels directly, or update your explicit configuration instead.
 
 ### Extra themes
 
@@ -420,10 +463,18 @@ On disconnect, the component removes its document, storage, media-query, and
 reset listeners and leaves the page’s last applied theme in place. The base
 component cleans up its enhancement and behavior module. Reconnecting prepares
 the group again and joins the page’s current preference or reloads storage.
+`resolvedTheme` returns `null` before theme setup and after disconnection.
+`value` reads the checked native radio, so authored or retained radios can
+still supply a value while detached; an empty uninitialized control returns
+`null`. `state` returns to `pending` on disconnect unless a theme configuration
+error remains; that error clears when setup retries.
 
 ## Events
 
-All component events bubble. Listen for `theme-switcher:change` when you need
+Theme events dispatch on the host with `bubbles: true`, `composed: false`, and
+`cancelable: false`. They don’t cross an enclosing shadow root or provide a
+cancellation hook. Inherited `form-multi-switch:*` events keep the base
+component’s flags. Listen for `theme-switcher:change` when you need
 access to theme switching behavior rather than radio control interaction:
 
 ```js
@@ -443,6 +494,13 @@ Change sources include `initial`, `user`, `api`, `attribute`, `configuration`,
 Repeatedly applying the same preference and resolved theme doesn’t. Each
 synchronized control emits its own event, so use a listener on one control if you
 only need one notification.
+
+Change events follow the native selection, styling hooks, and root `data-theme`
+update; persistence and peer synchronization can follow the event. The previous
+values are `null` on initialization. `theme-switcher:ready` follows each
+successful theme setup, including reconfiguration, but not a setup whose change
+listener disconnected the control or started another enhancement pass. Its detail contains the current selection
+(possibly `null` for an unsupported shared theme) and resolved theme.
 
 Error phases include `configuration`, `storage`, and `synchronization`.
 Diagnostics also go to `console.error`. Theme configuration failures reject
@@ -563,6 +621,16 @@ queries, cascade layers, and media-query change events. Review the component in
 your supported browsers and assistive technologies before shipping.
 
 ## Development
+
+Browser CI uses the official Playwright image rather than downloading browser
+engines and system packages on each run. Keep its version in
+`.github/workflows/ci.yml` aligned with the locked Playwright packages;
+`test/browser-ci.test.js` checks that match and the suite/job timeout ordering.
+CI uses one worker with a 10-minute suite limit inside a 20-minute job.
+Failed tests retain traces in `test-results/`, uploaded as
+`browser-failure-evidence` for seven days. Inspect a downloaded trace with
+`npx playwright show-trace path/to/trace.zip`. Traces can include page and
+network data, so review their contents before sharing.
 
 ```sh
 npm install
