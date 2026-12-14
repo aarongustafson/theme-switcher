@@ -96,6 +96,423 @@ async function mount(page, authored, external) {
 	return page.locator('#control');
 }
 
+test('replays every primitive property on detached upgrade without rendering or events', async ({
+	page,
+}) => {
+	await mount(page);
+	const result = await page.evaluate(async () => {
+		document.querySelector('#control').remove();
+		document.documentElement.dataset.theme = 'dark';
+		const { ThemeSwitcherElement } = await import(
+			new URL('/theme-switcher.js', location.href).href
+		);
+		const element = document.createElement('detached-theme-switcher');
+		const values = {
+			name: 'site-theme',
+			label: 'Thème',
+			disabled: true,
+			readOnly: true,
+			required: true,
+			iconOnly: true,
+			script: './behavior.js',
+			storageKey: 'site-theme',
+			storage: 'none',
+			cookie: true,
+			cookieMaxAge: 86400,
+			systemLabel: 'Appareil',
+			lightLabel: 'Clair',
+			darkLabel: 'Sombre',
+			value: 'light',
+		};
+		Object.assign(element, values);
+		const events = [];
+		for (const name of ['ready', 'change', 'error'])
+			element.addEventListener(`theme-switcher:${name}`, () =>
+				events.push(name),
+			);
+		customElements.define(
+			'detached-theme-switcher',
+			class extends ThemeSwitcherElement {},
+		);
+		customElements.upgrade(element);
+		const detached = {
+			shadowing: Object.keys(values).filter((key) =>
+				Object.hasOwn(element, key),
+			),
+			attributes: Object.fromEntries(
+				[...element.attributes].map(({ name, value }) => [name, value]),
+			),
+			children: element.childElementCount,
+			state: element.state,
+			resolved: element.resolvedTheme,
+			theme: document.documentElement.dataset.theme,
+			events: [...events],
+		};
+		element.script = null;
+		document.body.append(element);
+		await element.ready;
+		return {
+			detached,
+			label: element.querySelector('legend').textContent,
+			labels: [
+				...element.querySelectorAll('[data-multi-switch-label]'),
+			].map((node) => node.textContent),
+			value: element.value,
+			disabled: element.querySelector('fieldset').disabled,
+			required: [...element.querySelectorAll('input')].every(
+				(input) => input.required,
+			),
+		};
+	});
+	expect(result.detached).toEqual({
+		shadowing: [],
+		attributes: {
+			name: 'site-theme',
+			label: 'Thème',
+			disabled: '',
+			readonly: '',
+			required: '',
+			'icon-only': '',
+			script: './behavior.js',
+			'storage-key': 'site-theme',
+			storage: 'none',
+			cookie: '',
+			'cookie-max-age': '86400',
+			'system-label': 'Appareil',
+			'light-label': 'Clair',
+			'dark-label': 'Sombre',
+		},
+		children: 0,
+		state: 'pending',
+		resolved: null,
+		theme: 'dark',
+		events: [],
+	});
+	expect(result.label).toBe('Thème');
+	expect(result.labels).toEqual(['Appareil', 'Clair', 'Sombre']);
+	expect(result.value).toBe('system');
+	expect(result.disabled).toBe(true);
+	expect(result.required).toBe(true);
+});
+
+test('live text changes preserve the focused native radio and generated nodes', async ({
+	page,
+}) => {
+	const control = await mount(page);
+	const dark = control.getByRole('radio', { name: 'Dark', exact: true });
+	await dark.focus();
+	await page.keyboard.press('Space');
+	expect(
+		await control.evaluate(async (element) => {
+			const group = element.querySelector('fieldset');
+			const legend = element.querySelector('legend');
+			const radio = element.querySelector('[value="dark"]');
+			const text = element.querySelector(
+				'[data-value="dark"] span',
+			).firstChild;
+			element.darkLabel = 'Sombre — un libellé plus long';
+			element.label = 'Thème du site';
+			element.name = 'site-theme';
+			await element.ready;
+			return {
+				group: element.querySelector('fieldset') === group,
+				legend: element.querySelector('legend') === legend,
+				radio: element.querySelector('[value="dark"]') === radio,
+				text:
+					element.querySelector('[data-value="dark"] span')
+						.firstChild === text,
+				focused: document.activeElement === radio,
+				value: element.value,
+				label: text.data,
+			};
+		}),
+	).toEqual({
+		group: true,
+		legend: true,
+		radio: true,
+		text: true,
+		focused: true,
+		value: 'dark',
+		label: 'Sombre — un libellé plus long',
+	});
+	await expect(
+		control.getByRole('group', { name: 'Thème du site' }),
+	).toBeVisible();
+	await expect(
+		control.getByRole('radio', { name: 'Sombre — un libellé plus long' }),
+	).toBeFocused();
+});
+
+test('explicit choice label edits survive ignored default labels and refresh', async ({
+	page,
+}) => {
+	const control = await mount(page);
+	expect(
+		await control.evaluate(async (element) => {
+			element.setAttribute(
+				'choices',
+				JSON.stringify(
+					['system', 'light', 'dark'].map((value) => ({
+						value,
+						label: value,
+					})),
+				),
+			);
+			await element.ready;
+			element.value = 'dark';
+			const group = element.querySelector('fieldset');
+			const dark = element.querySelector('input[value="dark"]');
+			const label = dark
+				.closest('label')
+				.querySelector('[data-multi-switch-label]');
+			const text = label.firstChild;
+			text.data = 'Author-edited night';
+			dark.focus();
+			let changes = 0;
+			element.addEventListener('theme-switcher:change', () => changes++);
+			element.darkLabel = 'Ignored default night';
+			await element.refresh();
+			return {
+				label: label.textContent,
+				text: label.firstChild === text,
+				group: element.querySelector('fieldset') === group,
+				radio: element.querySelector('input[value="dark"]') === dark,
+				focused: document.activeElement === dark,
+				value: element.value,
+				root: document.documentElement.dataset.theme,
+				changes,
+			};
+		}),
+	).toEqual({
+		label: 'Author-edited night',
+		text: true,
+		group: true,
+		radio: true,
+		focused: true,
+		value: 'dark',
+		root: 'dark',
+		changes: 0,
+	});
+	await expect(
+		control.getByRole('radio', {
+			name: 'Author-edited night',
+			exact: true,
+		}),
+	).toBeChecked();
+});
+
+test('synchronous storage reconfiguration announces only the latest setup', async ({
+	page,
+}) => {
+	const control = await mount(page);
+	expect(
+		await control.evaluate(async (element) => {
+			const parent = element.parentNode;
+			element.remove();
+			localStorage.setItem('replacement-theme', 'dark');
+			const replacement = document.createElement('theme-switcher');
+			const values = [];
+			replacement.addEventListener('theme-switcher:ready', (event) =>
+				values.push(event.detail.value),
+			);
+			replacement.addEventListener(
+				'theme-switcher:change',
+				() => {
+					replacement.storageKey = 'replacement-theme';
+				},
+				{ once: true },
+			);
+			parent.append(replacement);
+			await replacement.ready;
+			return {
+				values,
+				value: replacement.value,
+				checked: replacement.querySelector('input:checked').value,
+				root: document.documentElement.dataset.theme,
+				saved: localStorage.getItem('replacement-theme'),
+			};
+		}),
+	).toEqual({
+		values: ['dark'],
+		value: 'dark',
+		checked: 'dark',
+		root: 'dark',
+		saved: 'dark',
+	});
+});
+
+test('reentrant configuration errors reject readiness without announcing ready and recover normally', async ({
+	page,
+}) => {
+	const control = await mount(page);
+	expect(
+		await control.evaluate(async (element) => {
+			const parent = element.parentNode;
+			element.remove();
+			const replacement = document.createElement('theme-switcher');
+			const states = [];
+			let errors = 0;
+			replacement.addEventListener('theme-switcher:ready', () =>
+				states.push(replacement.state),
+			);
+			replacement.addEventListener(
+				'theme-switcher:error',
+				() => errors++,
+			);
+			replacement.addEventListener(
+				'theme-switcher:change',
+				() => replacement.setAttribute('storage', 'unsupported'),
+				{ once: true },
+			);
+			parent.append(replacement);
+			let rejected = false;
+			try {
+				await replacement.ready;
+			} catch (error) {
+				rejected = /storage/.test(error.message);
+			}
+			const invalid = {
+				rejected,
+				state: replacement.state,
+				attribute: replacement.getAttribute('data-multi-switch-state'),
+				states: [...states],
+				errors,
+			};
+			replacement.storage = 'local';
+			await replacement.ready;
+			replacement.value = 'dark';
+			return {
+				invalid,
+				state: replacement.state,
+				states,
+				checked: replacement.querySelector('input:checked').value,
+				root: document.documentElement.dataset.theme,
+				saved: localStorage.getItem(replacement.storageKey),
+			};
+		}),
+	).toEqual({
+		invalid: {
+			rejected: true,
+			state: 'error',
+			attribute: 'error',
+			states: [],
+			errors: 1,
+		},
+		state: 'ready',
+		states: ['ready'],
+		checked: 'dark',
+		root: 'dark',
+		saved: 'dark',
+	});
+});
+
+test('reordered generated labels keep their actual theme values after live relabeling', async ({
+	page,
+}) => {
+	const control = await mount(page);
+	expect(
+		await control.evaluate(async (element) => {
+			const group = element.querySelector('fieldset');
+			const dark = element.querySelector('input[value="dark"]');
+			const system = element.querySelector('input[value="system"]');
+			group.insertBefore(dark.closest('label'), system.closest('label'));
+			await element.refresh();
+			const radios = [...element.querySelectorAll('input')];
+			const text = dark
+				.closest('label')
+				.querySelector('[data-multi-switch-label]').firstChild;
+			dark.focus();
+			element.darkLabel = 'Night';
+			await element.ready;
+			return {
+				group: element.querySelector('fieldset') === group,
+				radios: [...element.querySelectorAll('input')].every(
+					(input, index) => input === radios[index],
+				),
+				text:
+					dark
+						.closest('label')
+						.querySelector('[data-multi-switch-label]')
+						.firstChild === text,
+				focused: document.activeElement === dark,
+			};
+		}),
+	).toEqual({ group: true, radios: true, text: true, focused: true });
+	const night = control.getByRole('radio', { name: 'Night', exact: true });
+	await expect(night).toHaveAttribute('value', 'dark');
+	await night.focus();
+	await page.keyboard.press('Space');
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+	const system = control.getByRole('radio', { name: 'System', exact: true });
+	await expect(system).toHaveAttribute('value', 'system');
+	await system.focus();
+	await page.keyboard.press('Space');
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'system');
+	expect(
+		await control.evaluate((element) =>
+			localStorage.getItem(element.storageKey),
+		),
+	).toBe('system');
+});
+
+test('detached generated choices reconnect with working value attributes and persistence', async ({
+	page,
+}) => {
+	const control = await mount(page);
+	expect(
+		await control.evaluate(async (element) => {
+			element.value = 'dark';
+			const parent = element.parentNode;
+			const next = element.nextSibling;
+			const group = element.querySelector('fieldset');
+			element.remove();
+			const markup = group.outerHTML;
+			const events = [];
+			const record = (event) => events.push(event.type);
+			for (const name of ['ready', 'change', 'error'])
+				element.addEventListener(`theme-switcher:${name}`, record);
+			element.setAttribute(
+				'choices',
+				JSON.stringify(
+					['system', 'light', 'dark', 'sepia'].map((value) => ({
+						value,
+						label: value === 'sepia' ? 'Sepia' : value,
+					})),
+				),
+			);
+			const detached = {
+				unchanged: group.outerHTML === markup,
+				events: [...events],
+				root: document.documentElement.dataset.theme,
+			};
+			for (const name of ['ready', 'change', 'error'])
+				element.removeEventListener(`theme-switcher:${name}`, record);
+			parent.insertBefore(element, next);
+			await element.ready;
+			element.setAttribute('value', 'light');
+			await element.ready;
+			return {
+				detached,
+				replaced: element.querySelector('fieldset') !== group,
+				value: element.value,
+				resolved: element.resolvedTheme,
+				root: document.documentElement.dataset.theme,
+				saved: localStorage.getItem(element.storageKey),
+			};
+		}),
+	).toEqual({
+		detached: { unchanged: true, events: [], root: 'dark' },
+		replaced: true,
+		value: 'light',
+		resolved: 'light',
+		root: 'light',
+		saved: 'light',
+	});
+	await expect(
+		control.getByRole('radio', { name: 'Sepia', exact: true }),
+	).toHaveCount(1);
+});
+
 test('first drop-in example starts empty and upgrades to a working generated group', async ({
 	page,
 }) => {
@@ -200,10 +617,18 @@ test('every demo alternative has a unique fragment targeting its heading and exa
 				await block.evaluate((element) => element.matches(':target')),
 			).toBe(true);
 		}
-		const ids = await page
-			.locator('[id]')
-			.evaluateAll((elements) => elements.map((element) => element.id));
-		expect(new Set(ids).size).toBe(ids.length);
+		const scopes = await page.evaluate(() => {
+			const roots = [document];
+			for (let index = 0; index < roots.length; index += 1) {
+				for (const element of roots[index].querySelectorAll('*')) {
+					if (element.shadowRoot) roots.push(element.shadowRoot);
+				}
+			}
+			return roots.map((root) =>
+				[...root.querySelectorAll('[id]')].map((element) => element.id),
+			);
+		});
+		for (const ids of scopes) expect(new Set(ids).size).toBe(ids.length);
 	}
 	await page.unrouteAll({ behavior: 'wait' });
 });
@@ -388,8 +813,13 @@ test('CDN source pages do not request theme modules or create live controls', as
 		await page.unrouteAll({ behavior: 'wait' });
 	}
 	expect(
-		requests.filter((url) =>
-			/esm\.sh|unpkg\.com|\/define\.js|\/theme-switcher\.js/.test(url),
+		requests.filter(
+			(url) =>
+				/esm\.sh|unpkg\.com|\/define\.js|\/theme-switcher\.js/.test(
+					url,
+				) &&
+				url !==
+					'https://cdn.jsdelivr.net/npm/@aarongustafson/tabbed-interface@3.2.0/define.js',
 		),
 	).toEqual([]);
 	await page.unrouteAll({ behavior: 'wait' });

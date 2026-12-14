@@ -207,11 +207,19 @@ describe('package contracts', () => {
 		const pairs = template.content.querySelectorAll('.code-demo-pair');
 		expect(pairs.length).toBeGreaterThanOrEqual(9);
 		for (const pair of pairs) {
-			expect(pair.firstElementChild.tagName).toBe('MICRO-LIGHTER');
+			const host = pair.firstElementChild;
+			expect(host.tagName).toBe('TABBED-INTERFACE');
+			expect(host.hasAttribute('data-demo-tabs')).toBe(true);
+			expect(host.getAttribute('presentation')).toBe('linear');
 			expect(
-				pair.firstElementChild.querySelector(':scope > pre > code'),
+				host.querySelector(':scope > micro-lighter > pre > code'),
 			).not.toBeNull();
-			expect(pair.querySelector('.demo')).not.toBeNull();
+			expect(host.querySelector(':scope > .demo')).not.toBeNull();
+			expect(
+				[...host.querySelectorAll(':scope > [data-demo-tab]')].map(
+					(node) => node.dataset.demoTab,
+				),
+			).toEqual(['code', 'live']);
 		}
 		for (const frame of template.content.querySelectorAll('iframe')) {
 			expect(frame.title.trim()).not.toBe('');
@@ -309,7 +317,7 @@ describe('package contracts', () => {
 		);
 		const control = template.content.querySelector('#arabic');
 		expect(control).not.toBeNull();
-		expect(control.parentElement.lang).toBe('ar');
+		expect(control.closest('.demo').lang).toBe('ar');
 		expect(control.parentElement.dir).toBe('rtl');
 		expect(control.hasAttribute('dir')).toBe(false);
 		expect(control.classList.contains('icons')).toBe(true);
@@ -321,6 +329,21 @@ describe('package contracts', () => {
 		).toEqual(['النظام', 'فاتح', 'داكن']);
 		const readme = readFileSync(new URL('README.md', root), 'utf8');
 		expect(readme).toContain('<html lang="ar" dir="rtl">');
+		for (const [id, language, codeLabel] of [
+			['french-labels', 'fr', 'Code des libellés français'],
+			['arabic-rtl', 'ar', 'شفرة التسميات العربية'],
+		]) {
+			const example = template.content.querySelector(`#${id}`);
+			expect(example.querySelector('pre').lang).toBe(language);
+			expect(example.querySelector('pre').dataset.language).toBe('html');
+			expect(
+				example.querySelector('pre').getAttribute('aria-label'),
+			).toBe(codeLabel);
+			expect(example.querySelector('.demo').lang).toBe(language);
+			expect(example.querySelector('pre code').textContent).not.toContain(
+				'lang=',
+			);
+		}
 	});
 
 	it('documents the same visually hidden legend CSS used by the icon-only demo', () => {
