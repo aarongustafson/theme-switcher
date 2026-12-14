@@ -228,10 +228,10 @@ export class ThemeSwitcherElement extends FormMultiSwitchElement {
 		if (oldValue === newValue || this._themePreparing) return;
 		if (name === 'choices' && !this._themeWritingChoices)
 			this._themeDefaultChoices = this._themeTextUpdate = false;
-		if (['name', 'label', ...labelAttributes].includes(name))
-			this._themeTextUpdate = true;
+		if (['name', 'label'].includes(name)) this._themeTextUpdate = true;
 		if (labelAttributes.includes(name)) {
 			if (this._themeDefaultChoices && !this._themeAuthored()) {
+				this._themeTextUpdate = true;
 				if (!this._themePersistPendingValue)
 					this._themePendingValue =
 						this.value ??
@@ -700,7 +700,7 @@ export class ThemeSwitcherElement extends FormMultiSwitchElement {
 			if (
 				!this.isConnected ||
 				!this._themeStarted ||
-				super.state !== 'ready'
+				this.state !== 'ready'
 			)
 				return;
 			this.dispatchEvent(

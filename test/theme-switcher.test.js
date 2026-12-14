@@ -633,6 +633,33 @@ describe('theme-switcher', () => {
 		expect(control.value).toBe('dark');
 	});
 
+	it('preserves explicit choice label edits when ignoring default choice labels', async () => {
+		const control = document.createElement('theme-switcher');
+		control.setAttribute('choices', JSON.stringify(themesForTest()));
+		await connect(control);
+		control.value = 'dark';
+		const group = control.querySelector('fieldset');
+		const dark = control.querySelector('input[value="dark"]');
+		const label = dark
+			.closest('label')
+			.querySelector('[data-multi-switch-label]');
+		const text = label.firstChild;
+		text.data = 'Author-edited night';
+		dark.focus();
+		const change = vi.fn();
+		control.addEventListener('theme-switcher:change', change);
+		control.darkLabel = 'Ignored default night';
+		await control.refresh();
+		expect(label.textContent).toBe('Author-edited night');
+		expect(label.firstChild).toBe(text);
+		expect(control.querySelector('fieldset')).toBe(group);
+		expect(control.querySelector('input[value="dark"]')).toBe(dark);
+		expect(document.activeElement).toBe(dark);
+		expect(control.value).toBe('dark');
+		expect(document.documentElement.dataset.theme).toBe('dark');
+		expect(change).not.toHaveBeenCalled();
+	});
+
 	it('keeps reordered generated labels associated with their actual radio values', async () => {
 		const control = await connect();
 		control.value = 'dark';
@@ -797,6 +824,34 @@ describe('theme-switcher', () => {
 			control.querySelector('[data-value="dark"] span').textContent,
 		).toBe('Nuit');
 		expect(control.value).toBe('system');
+	});
+
+	it('does not announce readiness after a change listener causes a theme configuration error', async () => {
+		const control = document.createElement('theme-switcher');
+		const states = [];
+		const error = vi.fn();
+		control.addEventListener('theme-switcher:ready', () =>
+			states.push(control.state),
+		);
+		control.addEventListener('theme-switcher:error', error);
+		control.addEventListener(
+			'theme-switcher:change',
+			() => control.setAttribute('storage', 'unsupported'),
+			{ once: true },
+		);
+		document.body.append(control);
+		await expect(control.ready).rejects.toThrow(/storage/);
+		expect(control.state).toBe('error');
+		expect(error).toHaveBeenCalledOnce();
+		expect(states).toEqual([]);
+		control.storage = 'local';
+		await control.ready;
+		expect(control.state).toBe('ready');
+		expect(states).toEqual(['ready']);
+		control.value = 'dark';
+		expect(control.querySelector('input:checked').value).toBe('dark');
+		expect(document.documentElement.dataset.theme).toBe('dark');
+		expect(localStorage.getItem('theme-switcher')).toBe('dark');
 	});
 
 	it('does not announce theme readiness after a change listener disconnects it', async () => {

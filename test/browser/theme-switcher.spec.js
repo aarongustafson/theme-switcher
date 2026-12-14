@@ -243,6 +243,129 @@ test('live text changes preserve the focused native radio and generated nodes', 
 	).toBeFocused();
 });
 
+test('explicit choice label edits survive ignored default labels and refresh', async ({
+	page,
+}) => {
+	const control = await mount(page);
+	expect(
+		await control.evaluate(async (element) => {
+			element.setAttribute(
+				'choices',
+				JSON.stringify(
+					['system', 'light', 'dark'].map((value) => ({
+						value,
+						label: value,
+					})),
+				),
+			);
+			await element.ready;
+			element.value = 'dark';
+			const group = element.querySelector('fieldset');
+			const dark = element.querySelector('input[value="dark"]');
+			const label = dark
+				.closest('label')
+				.querySelector('[data-multi-switch-label]');
+			const text = label.firstChild;
+			text.data = 'Author-edited night';
+			dark.focus();
+			let changes = 0;
+			element.addEventListener('theme-switcher:change', () => changes++);
+			element.darkLabel = 'Ignored default night';
+			await element.refresh();
+			return {
+				label: label.textContent,
+				text: label.firstChild === text,
+				group: element.querySelector('fieldset') === group,
+				radio: element.querySelector('input[value="dark"]') === dark,
+				focused: document.activeElement === dark,
+				value: element.value,
+				root: document.documentElement.dataset.theme,
+				changes,
+			};
+		}),
+	).toEqual({
+		label: 'Author-edited night',
+		text: true,
+		group: true,
+		radio: true,
+		focused: true,
+		value: 'dark',
+		root: 'dark',
+		changes: 0,
+	});
+	await expect(
+		control.getByRole('radio', {
+			name: 'Author-edited night',
+			exact: true,
+		}),
+	).toBeChecked();
+});
+
+test('reentrant configuration errors reject readiness without announcing ready and recover normally', async ({
+	page,
+}) => {
+	const control = await mount(page);
+	expect(
+		await control.evaluate(async (element) => {
+			const parent = element.parentNode;
+			element.remove();
+			const replacement = document.createElement('theme-switcher');
+			const states = [];
+			let errors = 0;
+			replacement.addEventListener('theme-switcher:ready', () =>
+				states.push(replacement.state),
+			);
+			replacement.addEventListener(
+				'theme-switcher:error',
+				() => errors++,
+			);
+			replacement.addEventListener(
+				'theme-switcher:change',
+				() => replacement.setAttribute('storage', 'unsupported'),
+				{ once: true },
+			);
+			parent.append(replacement);
+			let rejected = false;
+			try {
+				await replacement.ready;
+			} catch (error) {
+				rejected = /storage/.test(error.message);
+			}
+			const invalid = {
+				rejected,
+				state: replacement.state,
+				attribute: replacement.getAttribute('data-multi-switch-state'),
+				states: [...states],
+				errors,
+			};
+			replacement.storage = 'local';
+			await replacement.ready;
+			replacement.value = 'dark';
+			return {
+				invalid,
+				state: replacement.state,
+				states,
+				checked: replacement.querySelector('input:checked').value,
+				root: document.documentElement.dataset.theme,
+				saved: localStorage.getItem(replacement.storageKey),
+			};
+		}),
+	).toEqual({
+		invalid: {
+			rejected: true,
+			state: 'error',
+			attribute: 'error',
+			states: [],
+			errors: 1,
+		},
+		state: 'ready',
+		states: ['ready'],
+		checked: 'dark',
+		root: 'dark',
+		saved: 'dark',
+	});
+});
+
 test('reordered generated labels keep their actual theme values after live relabeling', async ({
 	page,
 }) => {
