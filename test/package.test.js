@@ -524,6 +524,23 @@ describe('package contracts', () => {
 		]);
 	});
 
+	it.each(['disabled', 'required'])(
+		'describes the overridden %s accessor as an own manifest member',
+		(name) => {
+			const declaration = manifest.modules[0].declarations[0];
+			const member = declaration.members.find(
+				(candidate) => candidate.name === name,
+			);
+			expect(member).toMatchObject({
+				kind: 'field',
+				name,
+				attribute: name,
+				type: { text: 'boolean' },
+			});
+			expect(member).not.toHaveProperty('inheritedFrom');
+		},
+	);
+
 	it('keeps the manifest and declarations aligned for new events and properties', () => {
 		const declaration = manifest.modules[0].declarations[0];
 		const types = readFileSync(

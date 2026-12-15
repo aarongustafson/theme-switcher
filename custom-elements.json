@@ -72,24 +72,14 @@
 							"name": "disabled",
 							"attribute": "disabled",
 							"type": { "text": "boolean" },
-							"description": "Inherited effective disabled state while connected. Explicit detached overrides read the reflected host attribute; retained native options update on connection.",
-							"inheritedFrom": {
-								"name": "FormMultiSwitchElement",
-								"package": "@aarongustafson/form-multi-switch",
-								"module": "form-multi-switch.js"
-							}
+							"description": "Inherited effective disabled state while connected. Explicit detached overrides read the reflected host attribute; retained native options update on connection."
 						},
 						{
 							"kind": "field",
 							"name": "required",
 							"attribute": "required",
 							"type": { "text": "boolean" },
-							"description": "Inherited effective required state while connected. Explicit detached overrides read the reflected host attribute; retained native options update on connection.",
-							"inheritedFrom": {
-								"name": "FormMultiSwitchElement",
-								"package": "@aarongustafson/form-multi-switch",
-								"module": "form-multi-switch.js"
-							}
+							"description": "Inherited effective required state while connected. Explicit detached overrides read the reflected host attribute; retained native options update on connection."
 						},
 						{
 							"kind": "field",
