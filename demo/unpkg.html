@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 	<head>
-		<meta charset="utf-8" />
+		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>Load theme-switcher from unpkg</title>
 		<link rel="stylesheet" href="./demo-shell.css" />
@@ -12,6 +12,12 @@
 		<header>
 			<p class="eyebrow">Web component / unpkg</p>
 			<h1>&lt;theme-switcher&gt;</h1>
+			<div class="lede">
+				<a
+					href="https://github.com/aarongustafson/theme-switcher#readme"
+					>README and API documentation</a
+				>
+			</div>
 			<nav aria-label="Component resources">
 				<a
 					href="https://github.com/aarongustafson/theme-switcher/blob/main/README.md"
@@ -21,12 +27,13 @@
 					>View on GitHub</a
 				>
 				<a href="./index.html">All examples</a>
+				<a href="./documents.html">Independent theme examples</a>
 				<a href="./esm.html">esm.sh example</a>
 			</nav>
 			<div
 				id="demo-tabs-controls"
 				class="demo-tabs-controls"
-				hidden
+				hidden=""
 				data-code-label="Code"
 				data-live-label="Live example"
 				data-on-label="On"
@@ -38,7 +45,7 @@
 					aria-label="Use tabs for examples"
 				>
 					Use tabs for examples
-					<span data-tabs-state aria-hidden="true">Off</span>
+					<span data-tabs-state="" aria-hidden="true">Off</span>
 				</button>
 				<p>
 					Your choice is saved for other component demos on this site
@@ -49,7 +56,7 @@
 				id="demo-tabs-status"
 				class="enhancement-status"
 				role="status"
-				hidden
+				hidden=""
 				data-load-failure-message="Demo tabs could not load. Code and live examples remain available together."
 				data-preference-failure-message="Your browser could not save or read the tabs preference. Your choice still applies on this page."
 			></p>
@@ -57,12 +64,12 @@
 		<main id="main" tabindex="-1">
 			<p
 				id="microlighter-status"
-				data-loading-message="Loading optional code highlighting…"
-				data-failure-message="Code remains readable and selectable. Optional highlighting and Copy controls could not load."
-				data-theme-failure-message="Code highlighting and Copy controls are available, but the syntax theme could not load."
 				class="enhancement-status"
 				role="status"
 				hidden
+				data-loading-message="Loading optional code highlighting and Copy controls."
+				data-failure-message="MicroLighter could not load. Code remains readable and selectable; the component loads independently."
+				data-theme-failure-message="Code highlighting and Copy controls are available, but the syntax theme could not load. The component loads independently."
 			></p>
 
 			<section class="demo-section" id="unpkg-postpublication">
@@ -74,6 +81,7 @@
 					map to resolve the base package before loading the
 					registration module:
 				</p>
+
 				<div class="code-demo-pair">
 					<tabbed-interface data-demo-tabs presentation="linear">
 						<h3 data-demo-tab="code" hidden>Code</h3>
@@ -84,24 +92,24 @@
 							data-label="HTML"
 						>
 							<pre
-								aria-label="Example code 1"
 								tabindex="0"
-							><code>&lt;script type="importmap"&gt;
-{
-  "imports": {
-    <mark>"@aarongustafson/form-multi-switch":
-      "https://unpkg.com/@aarongustafson/form-multi-switch@1.0.0/index.js"</mark>
-  }
-}
-&lt;/script&gt;
-&lt;script type="module"
-  <mark>src="https://unpkg.com/@aarongustafson/theme-switcher@1.1.1/define.js"</mark>&gt;
-&lt;/script&gt;
-<mark>&lt;theme-switcher label="Color theme"&gt;</mark>
-<mark>&lt;/theme-switcher&gt;</mark></code></pre>
+								aria-label="Integration source"
+								data-language="html"
+							><code><mark>&lt;script type=&quot;importmap&quot;&gt;</mark>
+<mark>  {</mark>
+<mark>    &quot;imports&quot;: {</mark>
+<mark>      &quot;@aarongustafson/form-multi-switch&quot;: &quot;https://unpkg.com/@aarongustafson/form-multi-switch@1.0.0/index.js&quot;</mark>
+<mark>    }</mark>
+<mark>  }</mark>
+<mark>&lt;/script&gt;</mark>
+<mark>&lt;script</mark>
+<mark>  type=&quot;module&quot;</mark>
+<mark>  src=&quot;https://unpkg.com/@aarongustafson/theme-switcher@1.1.1/define.js&quot;</mark>
+<mark>&gt;&lt;/script&gt;</mark>
+<mark>&lt;theme-switcher label=&quot;Color theme&quot;&gt;</mark> <mark>&lt;/theme-switcher&gt;</mark></code></pre>
 						</micro-lighter>
 						<h3 data-demo-tab="live" hidden>Live example</h3>
-						<div class="demo" data-demo-label="Live example">
+						<div class="demo" data-demo-label="Integration notes">
 							<p>
 								<a href="./">Use the working local demos</a>.
 								The generated drop-in control shown here has no
@@ -123,6 +131,7 @@
 				<a href="https://github.com/aarongustafson">Aaron Gustafson</a>.
 			</p>
 		</footer>
+
 		<script type="module" src="./code-examples.js"></script>
 	</body>
 </html>

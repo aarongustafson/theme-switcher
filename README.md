@@ -627,6 +627,13 @@ your supported browsers and assistive technologies before shipping.
 
 ## Development
 
+Author demos using [the example editing guide](EXAMPLES.md), then run
+`npm run examples:build`. `npm run pages:build` stages the declared public site
+under `_site/`; it does not copy dependencies or publish anything. The demos
+resolve the base component through an explicit pinned unpkg import map.
+The [published catalog](examples/catalog.json) describes examples, not runtime
+API. Its document-level examples are excluded from inline Storybook mounting.
+
 Browser CI uses the official Playwright image rather than downloading browser
 engines and system packages on each run. Keep its version in
 `.github/workflows/ci.yml` aligned with the locked Playwright packages;

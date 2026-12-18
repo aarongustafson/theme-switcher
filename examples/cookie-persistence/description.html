@@ -1,0 +1,23 @@
+<p>
+	Add <code>cookie</code> to mirror the choice in a cookie named after the
+	storage key. A valid <code>localStorage</code> value wins on startup; the
+	cookie is a fallback. Your server must validate the value against your
+	themes before rendering it. <code>storage="none"</code> disables both
+	stores.
+</p>
+<p>
+	Supply <code>cookie="server-theme"</code> to use a different cookie name.
+	See the
+	<a
+		href="https://github.com/aarongustafson/theme-switcher#save-and-synchronize-preferences"
+		>cookie settings and security constraints</a
+	>.
+</p>
+<p>
+	Storage errors don’t prevent theme changes. Listen for
+	<code>theme-switcher:error</code> and inspect <code>detail.phase</code> and
+	<code>detail.error</code>. If one store fails, the other can still save the
+	choice; later changes retry storage. The
+	<a href="./storage.html">isolated storage-failure fixture</a>
+	retains the diagnostic example without changing the stores on this page.
+</p>

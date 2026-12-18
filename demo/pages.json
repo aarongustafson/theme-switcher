@@ -6,5 +6,6 @@
 	"early.html": "embedded",
 	"storage.html": "embedded",
 	"cookie.html": "embedded",
-	"fallback.html": "embedded"
+	"fallback.html": "embedded",
+	"documents.html": "full"
 }

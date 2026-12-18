@@ -1,0 +1,18 @@
+{
+	"id": "esm-postpublication",
+	"title": "Postpublication import example",
+	"lang": "en",
+	"dir": "ltr",
+	"description": "description.html",
+	"labels": { "code": "Integration source", "live": "Integration notes" },
+	"live": { "html": "live.html" },
+	"sources": [
+		{
+			"file": "snippet.html",
+			"language": "html",
+			"highlight": ["L1", "L2", "L3", "L4"]
+		}
+	],
+	"storybook": false,
+	"storybookReason": "Postpublication integration source only; this page does not register or mount a live theme picker."
+}

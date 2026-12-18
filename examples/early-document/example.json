@@ -1,0 +1,38 @@
+{
+	"id": "early-document",
+	"title": "Early theme restoration",
+	"lang": "en",
+	"dir": "ltr",
+	"description": "description.html",
+	"labels": {
+		"code": "Early theme restoration code",
+		"live": "Independent example"
+	},
+	"live": {
+		"context": "document",
+		"html": "live.html",
+		"styles": ["document.css"],
+		"head": "head.html",
+		"registration": "registration.html",
+		"output": "demo/early.html"
+	},
+	"frame": {
+		"title": "Early theme restoration",
+		"openLabel": "Open early theme restoration",
+		"height": 400
+	},
+	"sources": [
+		{
+			"file": "head.html",
+			"language": "html",
+			"include": ["L1-L12"],
+			"highlight": ["L1-L12"]
+		},
+		{
+			"file": "live.html",
+			"language": "html"
+		}
+	],
+	"storybook": false,
+	"storybookReason": "Requires an isolated document; the inline Storybook adapter does not support document contexts."
+}

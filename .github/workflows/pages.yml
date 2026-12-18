@@ -5,10 +5,15 @@ on:
         branches: [main]
         paths:
             - 'demo/**'
+            - 'examples/**'
+            - 'scripts/build-examples.js'
+            - 'scripts/build-pages.js'
             - 'theme-switcher.js'
             - 'define.js'
             - 'index.js'
             - 'README.md'
+            - 'LICENSE'
+            - 'custom-elements.json'
             - 'package.json'
             - 'package-lock.json'
             - '.github/workflows/pages.yml'
@@ -37,18 +42,8 @@ jobs:
 
             - run: npm ci
 
-            - name: Stage the demo and its runtime dependency
-              run: |
-                  mkdir -p _site/node_modules/@aarongustafson/form-multi-switch
-                  cp theme-switcher.js define.js index.js custom-elements.json _site/
-                  cp -R demo _site/demo
-                  cp node_modules/@aarongustafson/form-multi-switch/index.js node_modules/@aarongustafson/form-multi-switch/form-multi-switch.js _site/node_modules/@aarongustafson/form-multi-switch/
-
-            - name: Convert README to index.html
-              run: |
-                  echo '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>theme-switcher</title><style>body{max-width:800px;margin:2rem auto;padding:0 1rem;font-family:system-ui,-apple-system,sans-serif;line-height:1.6}code{background:#f4f4f4;padding:2px 6px;border-radius:3px}pre{background:#f4f4f4;padding:1rem;border-radius:5px;overflow-x:auto}pre code{background:none;padding:0}table{display:block;overflow:auto}</style></head><body>' > _site/index.html
-                  npm exec --no -- marked README.md >> _site/index.html
-                  echo '</body></html>' >> _site/index.html
+            - name: Stage the declared public site
+              run: npm run pages:build
 
             - name: Setup Pages
               uses: actions/configure-pages@v6

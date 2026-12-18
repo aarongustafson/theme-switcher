@@ -1,0 +1,136 @@
+{
+	"schemaVersion": 1,
+	"repository": "aarongustafson/theme-switcher",
+	"component": {
+		"package": "@aarongustafson/theme-switcher",
+		"tagName": "theme-switcher",
+		"registrationExport": "./define.js"
+	},
+	"publicFiles": [
+		"index.js",
+		"define.js",
+		"theme-switcher.js",
+		"custom-elements.json"
+	],
+	"styles": ["styles.css"],
+	"assets": [
+		{
+			"file": "system.svg",
+			"output": "examples/assets/system.svg"
+		},
+		{
+			"file": "light.svg",
+			"output": "examples/assets/light.svg"
+		},
+		{
+			"file": "dark.svg",
+			"output": "examples/assets/dark.svg"
+		},
+		{
+			"file": "generated-control/behavior.js",
+			"output": "examples/assets/generated-control.js"
+		},
+		{
+			"file": "assets/walkthrough.js",
+			"output": "examples/assets/walkthrough.js"
+		}
+	],
+	"pages": [
+		{
+			"output": "demo/index.html",
+			"title": "<theme-switcher> Web Component Demo",
+			"eyebrow": "Web component / Examples",
+			"introduction": "introduction.html",
+			"notice": "notice.html",
+			"registration": "register-local.html",
+			"sections": [
+				{
+					"id": "start",
+					"title": "Start with an empty control",
+					"description": "group-0.html",
+					"examples": [
+						"generated-control/example.json",
+						"native-radios/example.json",
+						"native-fallback/example.json"
+					]
+				},
+				{
+					"id": "labels",
+					"title": "Choose themes and labels",
+					"description": "group-1.html",
+					"examples": [
+						"extra-themes/example.json",
+						"application-vocabulary/example.json",
+						"french-labels/example.json",
+						"arabic-rtl/example.json"
+					]
+				},
+				{
+					"id": "persistence",
+					"title": "Save preferences and restore them early",
+					"description": "group-2.html",
+					"examples": [
+						"cookie-persistence/example.json",
+						"prepaint-restoration/example.json"
+					]
+				},
+				{
+					"id": "styling",
+					"title": "Style the controls",
+					"description": "group-3.html",
+					"examples": [
+						"pill-styling/example.json",
+						"text-and-icons/example.json",
+						"icon-only-control/example.json"
+					]
+				}
+			]
+		},
+		{
+			"output": "demo/documents.html",
+			"title": "Independent theme examples",
+			"eyebrow": "Web component / Independent examples",
+			"introduction": "documents-introduction.html",
+			"registration": "register-empty.html",
+			"sections": [
+				{
+					"example": "extra-document/example.json"
+				},
+				{
+					"example": "early-document/example.json"
+				},
+				{
+					"example": "storage-document/example.json"
+				},
+				{
+					"example": "cookie-document/example.json"
+				},
+				{
+					"example": "fallback-document/example.json"
+				}
+			]
+		},
+		{
+			"output": "demo/esm.html",
+			"title": "Load theme-switcher from esm.sh",
+			"eyebrow": "Web component / esm",
+			"registration": "register-empty.html",
+			"sections": [
+				{
+					"example": "esm/example.json"
+				}
+			]
+		},
+		{
+			"output": "demo/unpkg.html",
+			"title": "Load theme-switcher from unpkg",
+			"eyebrow": "Web component / unpkg",
+			"registration": "register-empty.html",
+			"sections": [
+				{
+					"example": "unpkg/example.json"
+				}
+			]
+		}
+	]
+}

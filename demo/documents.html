@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Independent theme examples</title>
+		<link rel="stylesheet" href="./demo-shell.css" />
+		<link rel="stylesheet" href="./styles.css" />
+	</head>
+	<body data-demo-page="full" data-syntax-theme="github">
+		<a class="skip-link" href="#main">Skip to examples</a>
+		<header>
+			<p class="eyebrow">Web component / Independent examples</p>
+			<h1>&lt;theme-switcher&gt;</h1>
+			<div class="lede">
+				<p>
+					These examples keep their page theme and storage settings
+					separate. Each frame also has a link to its standalone page.
+				</p>
+			</div>
+			<nav aria-label="Component resources">
+				<a
+					href="https://github.com/aarongustafson/theme-switcher/blob/main/README.md"
+					>Read the README</a
+				>
+				<a href="https://github.com/aarongustafson/theme-switcher"
+					>View on GitHub</a
+				>
+				<a href="./index.html">All examples</a>
+				<a href="./esm.html">esm.sh example</a>
+				<a href="./unpkg.html">unpkg example</a>
+			</nav>
+			<div
+				id="demo-tabs-controls"
+				class="demo-tabs-controls"
+				hidden=""
+				data-code-label="Code"
+				data-live-label="Live example"
+				data-on-label="On"
+				data-off-label="Off"
+			>
+				<button
+					type="button"
+					aria-pressed="false"
+					aria-label="Use tabs for examples"
+				>
+					Use tabs for examples
+					<span data-tabs-state="" aria-hidden="true">Off</span>
+				</button>
+				<p>
+					Your choice is saved for other component demos on this site
+					that support tabs.
+				</p>
+			</div>
+			<p
+				id="demo-tabs-status"
+				class="enhancement-status"
+				role="status"
+				hidden=""
+				data-load-failure-message="Demo tabs could not load. Code and live examples remain available together."
+				data-preference-failure-message="Your browser could not save or read the tabs preference. Your choice still applies on this page."
+			></p>
+		</header>
+		<main id="main" tabindex="-1">
+			<p
+				id="microlighter-status"
+				class="enhancement-status"
+				role="status"
+				hidden
+				data-loading-message="Loading optional code highlighting and Copy controls."
+				data-failure-message="MicroLighter could not load. Code remains readable and selectable; the component loads independently."
+				data-theme-failure-message="Code highlighting and Copy controls are available, but the syntax theme could not load. The component loads independently."
+			></p>
+
+			<section class="demo-section" id="extra-document">
+				<h2>Extra reading palette</h2>
+				<p>
+					Extra reading palette. This example has its own document and
+					theme state.
+				</p>
+
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								tabindex="0"
+								aria-label="Extra reading palette code"
+								data-language="html"
+							><code>&lt;section id=&quot;sepia-reading-palette&quot; class=&quot;embedded-example&quot;&gt;
+  &lt;h2&gt;Add a Sepia reading palette&lt;/h2&gt;
+  <mark>&lt;theme-switcher
+    storage=&quot;none&quot;
+    label=&quot;Reading palette&quot;
+    choices='[{&quot;label&quot;:&quot;System&quot;,&quot;value&quot;:&quot;system&quot;},{&quot;label&quot;:&quot;Light&quot;,&quot;value&quot;:&quot;light&quot;},{&quot;label&quot;:&quot;Dark&quot;,&quot;value&quot;:&quot;dark&quot;},{&quot;label&quot;:&quot;Sepia&quot;,&quot;value&quot;:&quot;sepia&quot;}]'
+  &gt;</mark>
+  <mark>&lt;/theme-switcher&gt;</mark>
+  &lt;p&gt;
+    This paragraph uses the selected page palette. Sepia has its own
+    background and text colors.
+  &lt;/p&gt;
+  &lt;p&gt;
+    &lt;small
+      &gt;This example doesn’t save your choice or change the parent
+      page.&lt;/small
+    &gt;
+  &lt;/p&gt;
+&lt;/section&gt;</code></pre>
+						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
+						<div class="demo" data-demo-label="Independent example">
+							<iframe
+								src="extra.html"
+								title="Extra reading palette"
+								height="400"
+								loading="lazy"
+							></iframe>
+							<p>
+								<a href="extra.html"
+									>Open extra reading palette</a
+								>
+							</p>
+						</div>
+					</tabbed-interface>
+				</div>
+			</section>
+			<section class="demo-section" id="early-document">
+				<h2>Early theme restoration</h2>
+				<p>
+					Early theme restoration. This example has its own document
+					and theme state.
+				</p>
+
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								tabindex="0"
+								aria-label="Early theme restoration code"
+								data-language="html"
+							><code><mark>&lt;script&gt;</mark>
+<mark>  let theme;</mark>
+<mark>  try {</mark>
+<mark>    theme = localStorage.getItem('theme-switcher-early-demo');</mark>
+<mark>  } catch (error) {</mark>
+<mark>    console.warn('Theme storage unavailable.', error);</mark>
+<mark>  }</mark>
+<mark>  document.documentElement.setAttribute(</mark>
+<mark>    'data-theme',</mark>
+<mark>    ['system', 'light', 'dark'].includes(theme) ? theme : 'system',</mark>
+<mark>  );</mark>
+<mark>&lt;/script&gt;</mark>
+
+&lt;section id=&quot;early-saved-appearance&quot; class=&quot;embedded-example&quot;&gt;
+  &lt;h2&gt;Restore the saved appearance before styles load&lt;/h2&gt;
+  <mark>&lt;theme-switcher
+    storage-key=&quot;theme-switcher-early-demo&quot;
+    label=&quot;Saved appearance&quot;
+  &gt;&lt;/theme-switcher&gt;</mark>
+  &lt;p&gt;
+    Choose a theme, then
+    &lt;a href=&quot;./early.html&quot;&gt;reload this example&lt;/a&gt;. The script in the head
+    restores your choice before the stylesheet and component load, or
+    follows System if no valid choice is saved.
+  &lt;/p&gt;
+  &lt;p&gt;
+    This frame uses its own storage key, so your choice doesn’t change the
+    other demos.
+  &lt;/p&gt;
+&lt;/section&gt;</code></pre>
+						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
+						<div class="demo" data-demo-label="Independent example">
+							<iframe
+								src="early.html"
+								title="Early theme restoration"
+								height="400"
+								loading="lazy"
+							></iframe>
+							<p>
+								<a href="early.html"
+									>Open early theme restoration</a
+								>
+							</p>
+						</div>
+					</tabbed-interface>
+				</div>
+			</section>
+			<section class="demo-section" id="storage-document">
+				<h2>Unavailable storage example</h2>
+				<p>
+					Unavailable storage example. This example has its own
+					document and theme state.
+				</p>
+
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								tabindex="0"
+								aria-label="Unavailable storage example code"
+								data-language="html"
+							><code>&lt;section
+  id=&quot;storage-failure-diagnostics&quot;
+  class=&quot;embedded-example&quot;
+  data-storage-blocked-message=&quot;Storage intentionally blocked for this demo.&quot;
+&gt;
+  &lt;h2&gt;Keep theme changes working when storage fails&lt;/h2&gt;
+  <mark>&lt;theme-switcher label=&quot;Theme with blocked storage&quot;&gt;&lt;/theme-switcher&gt;</mark>
+  &lt;output role=&quot;status&quot; data-message=&quot;{phase}: {message}&quot;
+    &gt;Waiting for the simulated storage restriction.&lt;/output
+  &gt;
+  &lt;p&gt;The page still changes theme, but this example can’t save the choice.&lt;/p&gt;
+&lt;/section&gt;</code></pre>
+						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
+						<div class="demo" data-demo-label="Independent example">
+							<iframe
+								src="storage.html"
+								title="Unavailable storage example"
+								height="400"
+								loading="lazy"
+							></iframe>
+							<p>
+								<a href="storage.html"
+									>Open unavailable storage example</a
+								>
+							</p>
+						</div>
+					</tabbed-interface>
+				</div>
+			</section>
+			<section class="demo-section" id="cookie-document">
+				<h2>Cookie-backed theme preference</h2>
+				<p>
+					Cookie-backed theme preference. This example has its own
+					document and theme state.
+				</p>
+
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								tabindex="0"
+								aria-label="Cookie-backed theme preference code"
+								data-language="html"
+							><code>&lt;section id=&quot;cookie-saved-appearance&quot; class=&quot;embedded-example&quot;&gt;
+  &lt;h2&gt;Save a preference in both stores&lt;/h2&gt;
+  <mark>&lt;theme-switcher
+    storage-key=&quot;theme-switcher-cookie-demo&quot;
+    cookie=&quot;&quot;
+    label=&quot;Saved site appearance&quot;
+  &gt;&lt;/theme-switcher&gt;</mark>
+  &lt;p&gt;
+    Select a theme here to save it to localStorage and a cookie named
+    &lt;code&gt;theme-switcher-cookie-demo&lt;/code&gt;. Reload to restore it.
+  &lt;/p&gt;
+&lt;/section&gt;</code></pre>
+						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
+						<div class="demo" data-demo-label="Independent example">
+							<iframe
+								src="cookie.html"
+								title="Cookie-backed theme preference"
+								height="400"
+								loading="lazy"
+							></iframe>
+							<p>
+								<a href="cookie.html"
+									>Open cookie-backed theme preference</a
+								>
+							</p>
+						</div>
+					</tabbed-interface>
+				</div>
+			</section>
+			<section class="demo-section" id="fallback-document">
+				<h2>Native fallback</h2>
+				<p>
+					Native fallback. This example has its own document and theme
+					state.
+				</p>
+
+				<div class="code-demo-pair">
+					<tabbed-interface data-demo-tabs presentation="linear">
+						<h3 data-demo-tab="code" hidden>Code</h3>
+						<micro-lighter
+							class="code-panel"
+							language="html"
+							controls="copy"
+							data-label="HTML"
+						>
+							<pre
+								tabindex="0"
+								aria-label="Native fallback code"
+								data-language="html"
+							><code>&lt;section id=&quot;native-form-submission&quot; class=&quot;embedded-example&quot;&gt;
+  &lt;h2&gt;Submit native theme radios&lt;/h2&gt;
+  &lt;form action=&quot;./fallback.html&quot; method=&quot;get&quot;&gt;
+    <mark>&lt;theme-switcher&gt;</mark>
+      &lt;fieldset&gt;
+        &lt;legend&gt;Color theme&lt;/legend&gt;
+        &lt;label
+          &gt;&lt;input
+            type=&quot;radio&quot;
+            name=&quot;theme&quot;
+            value=&quot;system&quot;
+            checked=&quot;&quot;
+          /&gt;System&lt;/label
+        &gt;
+        &lt;label
+          &gt;&lt;input
+            type=&quot;radio&quot;
+            name=&quot;theme&quot;
+            value=&quot;light&quot;
+          /&gt;Light&lt;/label
+        &gt;
+        &lt;label
+          &gt;&lt;input type=&quot;radio&quot; name=&quot;theme&quot; value=&quot;dark&quot; /&gt;Dark&lt;/label
+        &gt;
+      &lt;/fieldset&gt;
+    <mark>&lt;/theme-switcher&gt;</mark>
+    &lt;p&gt;&lt;button&gt;Submit to the URL&lt;/button&gt;&lt;/p&gt;
+  &lt;/form&gt;
+  &lt;p&gt;
+    No component module is loaded. You can choose and submit a value, but
+    the page theme won’t change.
+  &lt;/p&gt;
+&lt;/section&gt;</code></pre>
+						</micro-lighter>
+						<h3 data-demo-tab="live" hidden>Live example</h3>
+						<div class="demo" data-demo-label="Independent example">
+							<iframe
+								src="fallback.html"
+								title="Native fallback"
+								height="400"
+								loading="lazy"
+							></iframe>
+							<p>
+								<a href="fallback.html">Open native fallback</a>
+							</p>
+						</div>
+					</tabbed-interface>
+				</div>
+			</section>
+		</main>
+		<footer>
+			<p>
+				Made with ❤️ by
+				<a href="https://github.com/aarongustafson">Aaron Gustafson</a>.
+			</p>
+		</footer>
+
+		<script type="module" src="./code-examples.js"></script>
+	</body>
+</html>

@@ -1,34 +1,148 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr">
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>Cookie-backed theme preference</title>
 		<link rel="stylesheet" href="./demo-shell.css" />
-		<link rel="stylesheet" href="./styles.css" />
-		<link rel="stylesheet" href="./embedded.css" />
+
+		<style>
+			:root[data-theme='light'] {
+				color-scheme: light;
+			}
+
+			:root[data-theme='dark'] {
+				color-scheme: dark;
+			}
+
+			:root[data-theme='sepia'] {
+				color-scheme: light;
+				--page-background: #f6ecd6;
+				--page-color: #493921;
+			}
+
+			theme-switcher {
+				margin-block: 1rem;
+			}
+
+			.demo button,
+			body[data-demo-page='embedded'] button {
+				font: inherit;
+				min-block-size: 2.75rem;
+				padding: 0.35em 0.8em;
+				cursor: pointer;
+			}
+
+			.demo output,
+			body[data-demo-page='embedded'] output {
+				display: block;
+				overflow-wrap: anywhere;
+			}
+
+			.pill {
+				--multi-switch-radius: 999px;
+				--multi-switch-border: #173f63;
+				--multi-switch-background: #eef4ff;
+				--multi-switch-color: #173f63;
+				--multi-switch-selected-background: #173f63;
+				--multi-switch-selected-color: #fff;
+				--multi-switch-focus-color: #173f63;
+			}
+
+			theme-switcher.hide-legend legend {
+				position: absolute;
+				inline-size: 1px;
+				block-size: 1px;
+				padding: 0;
+				margin: -1px;
+				overflow: hidden;
+				clip-path: inset(50%);
+				white-space: nowrap;
+				border: 0;
+			}
+
+			.icons [data-multi-switch-choice]::before {
+				content: '';
+				inline-size: 1.25em;
+				block-size: 1.25em;
+				flex-shrink: 0;
+				background: currentColor;
+				mask: var(--theme-icon) center / contain no-repeat;
+			}
+
+			.icons [data-value='system'] {
+				--theme-icon: url('../examples/assets/system.svg');
+			}
+
+			.icons [data-value='light'] {
+				--theme-icon: url('../examples/assets/light.svg');
+			}
+
+			.icons [data-value='dark'] {
+				--theme-icon: url('../examples/assets/dark.svg');
+			}
+
+			@media (forced-colors: active) {
+				.icons [data-multi-switch-choice]::before {
+					background: currentColor;
+					/* Preserve the mask's paint, not the label's colors. */
+					forced-color-adjust: none;
+				}
+			}
+
+			.demo iframe {
+				display: block;
+				inline-size: 100%;
+				min-block-size: 22rem;
+				border: 1px solid ButtonBorder;
+				box-sizing: border-box;
+				background: Canvas;
+			}
+
+			.demo > iframe + button {
+				margin-block-start: 1rem;
+			}
+
+			body {
+				font:
+					1rem/1.6 system-ui,
+					sans-serif;
+				max-inline-size: 80rem;
+				margin-inline: auto;
+				padding: 1rem;
+				color: var(--page-color, CanvasText);
+				background: var(--page-background, Canvas);
+			}
+			.embedded-example output {
+				display: block;
+				overflow-wrap: anywhere;
+			}
+		</style>
+	</head>
+	<body data-demo-page="embedded">
+		<main>
+			<section id="cookie-saved-appearance" class="embedded-example">
+				<h2>Save a preference in both stores</h2>
+				<theme-switcher
+					storage-key="theme-switcher-cookie-demo"
+					cookie=""
+					label="Saved site appearance"
+				></theme-switcher>
+				<p>
+					Select a theme here to save it to localStorage and a cookie
+					named
+					<code>theme-switcher-cookie-demo</code>. Reload to restore
+					it.
+				</p>
+			</section>
+		</main>
 		<script type="importmap">
 			{
 				"imports": {
-					"@aarongustafson/form-multi-switch": "../node_modules/@aarongustafson/form-multi-switch/index.js"
+					"@aarongustafson/form-multi-switch": "https://unpkg.com/@aarongustafson/form-multi-switch@1.0.0/index.js"
 				}
 			}
 		</script>
 		<script type="module" src="../define.js"></script>
-	</head>
-	<body data-demo-page="embedded">
-		<section id="cookie-saved-appearance">
-			<h2>Save a preference in both stores</h2>
-			<theme-switcher
-				storage-key="theme-switcher-cookie-demo"
-				cookie
-				label="Saved site appearance"
-			></theme-switcher>
-			<p>
-				Select a theme here to save it to localStorage and a cookie
-				named
-				<code>theme-switcher-cookie-demo</code>. Reload to restore it.
-			</p>
-		</section>
 	</body>
 </html>
