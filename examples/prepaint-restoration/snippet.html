@@ -1,0 +1,20 @@
+<script>
+	let theme;
+	try {
+		theme = localStorage.getItem('theme-switcher-early-demo');
+	} catch (error) {
+		console.warn('Theme storage unavailable.', error);
+	}
+	document.documentElement.setAttribute(
+		'data-theme',
+		['system', 'light', 'dark'].includes(theme) ? theme : 'system',
+	);
+</script>
+<!-- Load your page styles here, after the restoration script. -->
+
+<!-- In the body: -->
+<theme-switcher
+	storage-key="theme-switcher-early-demo"
+	label="Saved appearance"
+>
+</theme-switcher>

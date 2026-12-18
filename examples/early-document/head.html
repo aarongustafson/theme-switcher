@@ -1,0 +1,13 @@
+<script>
+	let theme;
+	try {
+		theme = localStorage.getItem('theme-switcher-early-demo');
+	} catch (error) {
+		console.warn('Theme storage unavailable.', error);
+	}
+	document.documentElement.setAttribute(
+		'data-theme',
+		['system', 'light', 'dark'].includes(theme) ? theme : 'system',
+	);
+</script>
+<link rel="stylesheet" href="./demo-shell.css" />

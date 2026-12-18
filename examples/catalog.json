@@ -1,0 +1,641 @@
+{
+	"schemaVersion": 1,
+	"repository": "aarongustafson/theme-switcher",
+	"component": {
+		"package": "@aarongustafson/theme-switcher",
+		"tagName": "theme-switcher",
+		"registrationExport": "./define.js",
+		"version": "1.1.1"
+	},
+	"styles": ":root[data-theme='light'] {\n\tcolor-scheme: light;\n}\n\n:root[data-theme='dark'] {\n\tcolor-scheme: dark;\n}\n\n:root[data-theme='sepia'] {\n\tcolor-scheme: light;\n\t--page-background: #f6ecd6;\n\t--page-color: #493921;\n}\n\ntheme-switcher {\n\tmargin-block: 1rem;\n}\n\n.demo button,\nbody[data-demo-page='embedded'] button {\n\tfont: inherit;\n\tmin-block-size: 2.75rem;\n\tpadding: 0.35em 0.8em;\n\tcursor: pointer;\n}\n\n.demo output,\nbody[data-demo-page='embedded'] output {\n\tdisplay: block;\n\toverflow-wrap: anywhere;\n}\n\n.pill {\n\t--multi-switch-radius: 999px;\n\t--multi-switch-border: #173f63;\n\t--multi-switch-background: #eef4ff;\n\t--multi-switch-color: #173f63;\n\t--multi-switch-selected-background: #173f63;\n\t--multi-switch-selected-color: #fff;\n\t--multi-switch-focus-color: #173f63;\n}\n\ntheme-switcher.hide-legend legend {\n\tposition: absolute;\n\tinline-size: 1px;\n\tblock-size: 1px;\n\tpadding: 0;\n\tmargin: -1px;\n\toverflow: hidden;\n\tclip-path: inset(50%);\n\twhite-space: nowrap;\n\tborder: 0;\n}\n\n.icons [data-multi-switch-choice]::before {\n\tcontent: '';\n\tinline-size: 1.25em;\n\tblock-size: 1.25em;\n\tflex-shrink: 0;\n\tbackground: currentColor;\n\tmask: var(--theme-icon) center / contain no-repeat;\n}\n\n.icons [data-value='system'] {\n\t--theme-icon: url('../examples/assets/system.svg');\n}\n\n.icons [data-value='light'] {\n\t--theme-icon: url('../examples/assets/light.svg');\n}\n\n.icons [data-value='dark'] {\n\t--theme-icon: url('../examples/assets/dark.svg');\n}\n\n@media (forced-colors: active) {\n\t.icons [data-multi-switch-choice]::before {\n\t\tbackground: currentColor;\n\t\t/* Preserve the mask's paint, not the label's colors. */\n\t\tforced-color-adjust: none;\n\t}\n}\n\n.demo iframe {\n\tdisplay: block;\n\tinline-size: 100%;\n\tmin-block-size: 22rem;\n\tborder: 1px solid ButtonBorder;\n\tbox-sizing: border-box;\n\tbackground: Canvas;\n}\n\n.demo > iframe + button {\n\tmargin-block-start: 1rem;\n}\n",
+	"publicFiles": [
+		"index.js",
+		"define.js",
+		"theme-switcher.js",
+		"custom-elements.json"
+	],
+	"examples": [
+		{
+			"id": "generated-control",
+			"title": "Drop in the theme picker",
+			"lang": "en",
+			"dir": "ltr",
+			"description": "<p>\n\tUse an empty <code>&lt;theme-switcher&gt;</code> to generate a legend and\n\tSystem, Light, and Dark radios. Before upgrade, or if JavaScript fails, this\n\tversion has no usable controls. You can\n\t<a href=\"#native-radios\">supply your own radio markup</a>\n\tinstead when you need native controls without JavaScript.\n</p>\n",
+			"labels": {
+				"code": "Generated control and page colors code",
+				"live": "Live example"
+			},
+			"live": { "html": "live.html" },
+			"sources": [
+				{
+					"file": "snippet.html",
+					"language": "html",
+					"code": "<theme-switcher storage-key=\"theme-switcher-demo\"> </theme-switcher>",
+					"marked": "<mark>&lt;theme-switcher storage-key=&quot;theme-switcher-demo&quot;&gt;</mark> <mark>&lt;/theme-switcher&gt;</mark>"
+				},
+				{
+					"file": "snippet.css",
+					"language": "css",
+					"code": "/* Your page styles */\n:root {\n  color-scheme: light dark;\n}\n:root[data-theme='light'] {\n  color-scheme: light;\n}\n:root[data-theme='dark'] {\n  color-scheme: dark;\n}\nbody {\n  background: Canvas;\n  color: CanvasText;\n}",
+					"marked": "<mark>/* Your page styles */\n:root {\n  color-scheme: light dark;\n}\n:root[data-theme='light'] {\n  color-scheme: light;\n}\n:root[data-theme='dark'] {\n  color-scheme: dark;\n}\nbody {\n  background: Canvas;\n  color: CanvasText;\n}</mark>"
+				}
+			],
+			"storybook": false,
+			"storybookReason": "Changes document-level theme state or embeds an independent document; inline Storybook mounting is not supported.",
+			"html": "<theme-switcher id=\"default\" storage-key=\"theme-switcher-demo\"></theme-switcher>\n<output\n\tid=\"theme-status\"\n\tdata-theme-status\n\tdata-message=\"Preference: {value}. Resolved theme: {resolvedTheme}. Source: {source}.\"\n\taria-live=\"polite\"\n\t>Waiting for the component.</output\n>\n<p>\n\t<small>Reload to restore the saved choice.</small>\n</p>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "native-radios",
+			"title": "Supply the radio markup yourself",
+			"lang": "en",
+			"dir": "ltr",
+			"description": "<p>\n\tAs an alternative to the empty control, wrap a labeled radio group in\n\t<code>&lt;theme-switcher&gt;</code>. The browser provides selection and form\n\tsubmission; the component adds theme changes, persistence, and\n\tsegmented-control styles. Without JavaScript, the radios still work, but\n\tchanging them doesn’t apply a theme. A server can use the submitted value on\n\tthe next page load.\n</p>\n",
+			"labels": {
+				"code": "Authored theme radios code",
+				"live": "Live example"
+			},
+			"live": { "html": "live.html" },
+			"sources": [
+				{
+					"file": "snippet.html",
+					"language": "html",
+					"code": "<form>\n  <theme-switcher storage-key=\"theme-switcher-demo\">\n    <fieldset>\n      <legend>Color theme</legend>\n      <label\n        ><input\n          type=\"radio\"\n          name=\"theme\"\n          value=\"system\"\n          checked\n        />System</label\n      >\n      <label\n        ><input type=\"radio\" name=\"theme\" value=\"light\" />Light</label\n      >\n      <label><input type=\"radio\" name=\"theme\" value=\"dark\" />Dark</label>\n    </fieldset>\n  </theme-switcher>\n  <button type=\"reset\">Reset appearance</button>\n</form>",
+					"marked": "&lt;form&gt;\n  <mark>&lt;theme-switcher storage-key=&quot;theme-switcher-demo&quot;&gt;</mark>\n    &lt;fieldset&gt;\n      &lt;legend&gt;Color theme&lt;/legend&gt;\n      &lt;label\n        &gt;&lt;input\n          type=&quot;radio&quot;\n          name=&quot;theme&quot;\n          value=&quot;system&quot;\n          checked\n        /&gt;System&lt;/label\n      &gt;\n      &lt;label\n        &gt;&lt;input type=&quot;radio&quot; name=&quot;theme&quot; value=&quot;light&quot; /&gt;Light&lt;/label\n      &gt;\n      &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;theme&quot; value=&quot;dark&quot; /&gt;Dark&lt;/label&gt;\n    &lt;/fieldset&gt;\n  <mark>&lt;/theme-switcher&gt;</mark>\n  &lt;button type=&quot;reset&quot;&gt;Reset appearance&lt;/button&gt;\n&lt;/form&gt;"
+				}
+			],
+			"storybook": false,
+			"storybookReason": "Changes document-level theme state or embeds an independent document; inline Storybook mounting is not supported.",
+			"html": "<form>\n\t<theme-switcher id=\"native\" storage-key=\"theme-switcher-demo\">\n\t\t<fieldset>\n\t\t\t<legend>Color theme</legend>\n\t\t\t<label\n\t\t\t\t><input\n\t\t\t\t\ttype=\"radio\"\n\t\t\t\t\tname=\"theme\"\n\t\t\t\t\tvalue=\"system\"\n\t\t\t\t\tchecked=\"\"\n\t\t\t\t/>System</label\n\t\t\t>\n\t\t\t<label\n\t\t\t\t><input type=\"radio\" name=\"theme\" value=\"light\" />Light</label\n\t\t\t>\n\t\t\t<label><input type=\"radio\" name=\"theme\" value=\"dark\" />Dark</label>\n\t\t</fieldset>\n\t</theme-switcher>\n\t<button type=\"reset\">Reset appearance</button>\n</form>\n<p>\n\tReset restores the authored System default, applies it to the page, and\n\tsaves it.\n</p>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "native-fallback",
+			"title": "Submit without the component",
+			"lang": "en",
+			"dir": "ltr",
+			"description": "<p>\n\tThis frame deliberately loads no component module. Select a radio and submit\n\tto see its value in the frame’s URL. No loading-state CSS hides the inputs,\n\tand no script changes the theme or saves the choice. Disable JavaScript and\n\treload to compare the authored and generated examples.\n</p>\n",
+			"labels": {
+				"code": "Native fallback form code",
+				"live": "Live example"
+			},
+			"live": { "html": "live.html" },
+			"sources": [
+				{
+					"file": "snippet.html",
+					"language": "html",
+					"code": "<form action=\"./fallback.html\" method=\"get\">\n  <theme-switcher>\n    <fieldset>\n      <legend>Color theme</legend>\n      <label\n        ><input\n          type=\"radio\"\n          name=\"theme\"\n          value=\"system\"\n          checked\n        />System</label\n      >\n      <label\n        ><input type=\"radio\" name=\"theme\" value=\"light\" />Light</label\n      >\n      <label><input type=\"radio\" name=\"theme\" value=\"dark\" />Dark</label>\n    </fieldset>\n  </theme-switcher>\n  <p><button>Submit to the URL</button></p>\n</form>",
+					"marked": "&lt;form action=&quot;./fallback.html&quot; method=&quot;get&quot;&gt;\n  <mark>&lt;theme-switcher&gt;</mark>\n    &lt;fieldset&gt;\n      &lt;legend&gt;Color theme&lt;/legend&gt;\n      &lt;label\n        &gt;&lt;input\n          type=&quot;radio&quot;\n          name=&quot;theme&quot;\n          value=&quot;system&quot;\n          checked\n        /&gt;System&lt;/label\n      &gt;\n      &lt;label\n        &gt;&lt;input type=&quot;radio&quot; name=&quot;theme&quot; value=&quot;light&quot; /&gt;Light&lt;/label\n      &gt;\n      &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;theme&quot; value=&quot;dark&quot; /&gt;Dark&lt;/label&gt;\n    &lt;/fieldset&gt;\n  <mark>&lt;/theme-switcher&gt;</mark>\n  &lt;p&gt;&lt;button&gt;Submit to the URL&lt;/button&gt;&lt;/p&gt;\n&lt;/form&gt;"
+				}
+			],
+			"storybook": false,
+			"storybookReason": "Changes document-level theme state or embeds an independent document; inline Storybook mounting is not supported.",
+			"html": "<iframe\n\tsrc=\"./fallback.html\"\n\ttitle=\"Native theme radios without the component module\"\n></iframe>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "extra-themes",
+			"title": "Add a reading palette",
+			"lang": "en",
+			"dir": "ltr",
+			"description": "<p>\n\tKeep the exact values <code>system</code>, <code>light</code>, and\n\t<code>dark</code>, and add your own choices and CSS palettes. This separate\n\tpage adds Sepia and uses <code>storage=\"none\"</code>, so it neither saves\n\tthe choice nor changes the parent page.\n</p>\n",
+			"labels": {
+				"code": "Extra reading palette code",
+				"live": "Live example"
+			},
+			"live": { "html": "live.html" },
+			"sources": [
+				{
+					"file": "snippet.html",
+					"language": "html",
+					"code": "<theme-switcher\n  storage=\"none\"\n  label=\"Reading palette\"\n  choices='[\n    {\"label\":\"System\",\"value\":\"system\"},\n    {\"label\":\"Light\",\"value\":\"light\"},\n    {\"label\":\"Dark\",\"value\":\"dark\"},\n    {\"label\":\"Sepia\",\"value\":\"sepia\"}\n  ]'\n>\n</theme-switcher>",
+					"marked": "<mark>&lt;theme-switcher\n  storage=&quot;none&quot;\n  label=&quot;Reading palette&quot;\n  choices='[\n    {&quot;label&quot;:&quot;System&quot;,&quot;value&quot;:&quot;system&quot;},\n    {&quot;label&quot;:&quot;Light&quot;,&quot;value&quot;:&quot;light&quot;},\n    {&quot;label&quot;:&quot;Dark&quot;,&quot;value&quot;:&quot;dark&quot;},\n    {&quot;label&quot;:&quot;Sepia&quot;,&quot;value&quot;:&quot;sepia&quot;}\n  ]'\n&gt;</mark>\n<mark>&lt;/theme-switcher&gt;</mark>"
+				},
+				{
+					"file": "snippet.css",
+					"language": "css",
+					"code": ":root[data-theme='sepia'] {\n  color-scheme: light;\n  --page-background: #f6ecd6;\n  --page-color: #493921;\n}\n\nbody {\n  background: var(--page-background, Canvas);\n  color: var(--page-color, CanvasText);\n}",
+					"marked": "<mark>:root[data-theme='sepia'] {\n  color-scheme: light;\n  --page-background: #f6ecd6;\n  --page-color: #493921;\n}\n\nbody {\n  background: var(--page-background, Canvas);\n  color: var(--page-color, CanvasText);\n}</mark>"
+				}
+			],
+			"storybook": false,
+			"storybookReason": "Changes document-level theme state or embeds an independent document; inline Storybook mounting is not supported.",
+			"html": "<iframe\n\tsrc=\"./extra.html\"\n\ttitle=\"Separate reading palette example with a Sepia theme\"\n></iframe>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "application-vocabulary",
+			"title": "Use your application’s vocabulary",
+			"lang": "en",
+			"dir": "ltr",
+			"description": "<p>\n\tChange the generated legend and default choice labels without changing their\n\tvalues. For authored radios, edit the legend and label text instead. See the\n\t<a href=\"https://github.com/aarongustafson/theme-switcher#configuration\"\n\t\t>configuration reference</a\n\t>\n\tfor shared configuration and custom choices.\n</p>\n",
+			"labels": {
+				"code": "Application vocabulary code",
+				"live": "Live example"
+			},
+			"live": { "html": "live.html" },
+			"sources": [
+				{
+					"file": "snippet.html",
+					"language": "html",
+					"code": "<theme-switcher\n  storage-key=\"theme-switcher-demo\"\n  label=\"Reading appearance\"\n  system-label=\"Use device setting\"\n  light-label=\"Day\"\n  dark-label=\"Night\"\n>\n</theme-switcher>",
+					"marked": "<mark>&lt;theme-switcher\n  storage-key=&quot;theme-switcher-demo&quot;\n  label=&quot;Reading appearance&quot;\n  system-label=&quot;Use device setting&quot;\n  light-label=&quot;Day&quot;\n  dark-label=&quot;Night&quot;\n&gt;</mark>\n<mark>&lt;/theme-switcher&gt;</mark>"
+				}
+			],
+			"storybook": false,
+			"storybookReason": "Changes document-level theme state or embeds an independent document; inline Storybook mounting is not supported.",
+			"html": "<theme-switcher\n\tstorage-key=\"theme-switcher-demo\"\n\tlabel=\"Reading appearance\"\n\tsystem-label=\"Use device setting\"\n\tlight-label=\"Day\"\n\tdark-label=\"Night\"\n></theme-switcher>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "french-labels",
+			"title": "Translate the labels into French",
+			"lang": "fr",
+			"dir": "ltr",
+			"description": "<p>\n\tTranslate the group name and each choice. Set the language on the code and\n\tlive example containers so the English explanation stays outside that\n\tlanguage scope.\n</p>\n",
+			"labels": {
+				"code": "Code des libellés français",
+				"live": "Exemple interactif"
+			},
+			"live": { "html": "live.html" },
+			"sources": [
+				{
+					"file": "snippet.html",
+					"language": "html",
+					"code": "<theme-switcher\n  storage-key=\"theme-switcher-demo\"\n  label=\"Thème\"\n  system-label=\"Appareil\"\n  light-label=\"Clair\"\n  dark-label=\"Sombre\"\n>\n</theme-switcher>",
+					"marked": "<mark>&lt;theme-switcher\n  storage-key=&quot;theme-switcher-demo&quot;\n  label=&quot;Thème&quot;\n  system-label=&quot;Appareil&quot;\n  light-label=&quot;Clair&quot;\n  dark-label=&quot;Sombre&quot;\n&gt;</mark>\n<mark>&lt;/theme-switcher&gt;</mark>"
+				}
+			],
+			"storybook": false,
+			"storybookReason": "Changes document-level theme state or embeds an independent document; inline Storybook mounting is not supported.",
+			"html": "<theme-switcher\n\tlabel=\"Thème\"\n\tsystem-label=\"Appareil\"\n\tlight-label=\"Clair\"\n\tdark-label=\"Sombre\"\n\tstorage-key=\"theme-switcher-demo\"\n></theme-switcher>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "arabic-rtl",
+			"title": "Use Arabic labels and right-to-left layout",
+			"lang": "ar",
+			"dir": "rtl",
+			"description": "<p>\n\tSet <code>lang=\"ar\"</code> and <code>dir=\"rtl\"</code>\n\ton surrounding containers to pass language and direction to the native\n\tcontrols. These labels also work without the decorative icons shown here;\n\ttheir CSS appears in the styling examples below.\n</p>\n",
+			"labels": {
+				"code": "شفرة التسميات العربية",
+				"live": "مثال تفاعلي"
+			},
+			"live": { "html": "live.html" },
+			"sources": [
+				{
+					"file": "snippet.html",
+					"language": "html",
+					"code": "<div dir=\"rtl\">\n  <theme-switcher\n    class=\"icons\"\n    storage-key=\"theme-switcher-demo\"\n    label=\"مظهر الموقع\"\n    system-label=\"النظام\"\n    light-label=\"فاتح\"\n    dark-label=\"داكن\"\n  >\n  </theme-switcher>\n</div>",
+					"marked": "&lt;div dir=&quot;rtl&quot;&gt;\n  <mark>&lt;theme-switcher\n    class=&quot;icons&quot;\n    storage-key=&quot;theme-switcher-demo&quot;\n    label=&quot;مظهر الموقع&quot;\n    system-label=&quot;النظام&quot;\n    light-label=&quot;فاتح&quot;\n    dark-label=&quot;داكن&quot;\n  &gt;</mark>\n  <mark>&lt;/theme-switcher&gt;</mark>\n&lt;/div&gt;"
+				}
+			],
+			"storybook": false,
+			"storybookReason": "Changes document-level theme state or embeds an independent document; inline Storybook mounting is not supported.",
+			"html": "<div dir=\"rtl\">\n\t<theme-switcher\n\t\tid=\"arabic\"\n\t\tclass=\"icons\"\n\t\tlabel=\"مظهر الموقع\"\n\t\tsystem-label=\"النظام\"\n\t\tlight-label=\"فاتح\"\n\t\tdark-label=\"داكن\"\n\t\tstorage-key=\"theme-switcher-demo\"\n\t></theme-switcher>\n</div>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "cookie-persistence",
+			"title": "Share the preference with your server",
+			"lang": "en",
+			"dir": "ltr",
+			"description": "<p>\n\tAdd <code>cookie</code> to mirror the choice in a cookie named after the\n\tstorage key. A valid <code>localStorage</code> value wins on startup; the\n\tcookie is a fallback. Your server must validate the value against your\n\tthemes before rendering it. <code>storage=\"none\"</code> disables both\n\tstores.\n</p>\n<p>\n\tSupply <code>cookie=\"server-theme\"</code> to use a different cookie name.\n\tSee the\n\t<a\n\t\thref=\"https://github.com/aarongustafson/theme-switcher#save-and-synchronize-preferences\"\n\t\t>cookie settings and security constraints</a\n\t>.\n</p>\n<p>\n\tStorage errors don’t prevent theme changes. Listen for\n\t<code>theme-switcher:error</code> and inspect <code>detail.phase</code> and\n\t<code>detail.error</code>. If one store fails, the other can still save the\n\tchoice; later changes retry storage. The\n\t<a href=\"./storage.html\">isolated storage-failure fixture</a>\n\tretains the diagnostic example without changing the stores on this page.\n</p>\n",
+			"labels": {
+				"code": "Cookie persistence code",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "live.html",
+				"behavior": { "file": "behavior.js", "export": "mountFrame" }
+			},
+			"sources": [
+				{
+					"file": "snippet.html",
+					"language": "html",
+					"code": "<theme-switcher\n  storage-key=\"theme-switcher-cookie-demo\"\n  cookie\n  label=\"Saved site appearance\"\n>\n</theme-switcher>",
+					"marked": "<mark>&lt;theme-switcher\n  storage-key=&quot;theme-switcher-cookie-demo&quot;\n  cookie\n  label=&quot;Saved site appearance&quot;\n&gt;</mark>\n<mark>&lt;/theme-switcher&gt;</mark>"
+				}
+			],
+			"storybook": false,
+			"storybookReason": "Changes document-level theme state or embeds an independent document; inline Storybook mounting is not supported.",
+			"html": "<iframe\n\tid=\"cookie-demo\"\n\tsrc=\"./cookie.html\"\n\ttitle=\"Theme preference saved to localStorage and a cookie\"\n></iframe>\n<button\n\ttype=\"button\"\n\tid=\"refresh-cookie-demo\"\n\taria-controls=\"cookie-demo\"\n\tdisabled=\"\"\n>\n\tRefresh cookie example\n</button>\n",
+			"styles": "",
+			"behavior": "export function mountFrame(root) {\n\tconst frame = root.querySelector('iframe');\n\tconst button = root.querySelector('button');\n\tconst refresh = () => {\n\t\tframe.src = frame.src;\n\t};\n\tbutton.addEventListener('click', refresh);\n\tbutton.disabled = false;\n\treturn () => {\n\t\tbutton.removeEventListener('click', refresh);\n\t\tbutton.disabled = true;\n\t};\n}\n",
+			"behaviorPath": "../examples/cookie-persistence/behavior.js"
+		},
+		{
+			"id": "prepaint-restoration",
+			"title": "Apply a saved choice before first paint",
+			"lang": "en",
+			"dir": "ltr",
+			"description": "<p>\n\tRead the preference before your stylesheets load. Match the key and allowed\n\tvalues to the control, and fall back to System when storage is unavailable\n\tor invalid. Choose a theme in this frame, then use its reload link. See the\n\t<a\n\t\thref=\"https://github.com/aarongustafson/theme-switcher#restore-a-saved-choice-before-first-paint\"\n\t\t>README for cookie restoration and Content Security Policy guidance</a\n\t>.\n</p>\n",
+			"labels": {
+				"code": "Prepaint preference restoration code",
+				"live": "Live example"
+			},
+			"live": { "html": "live.html" },
+			"sources": [
+				{
+					"file": "snippet.html",
+					"language": "html",
+					"code": "<script>\n  let theme;\n  try {\n    theme = localStorage.getItem('theme-switcher-early-demo');\n  } catch (error) {\n    console.warn('Theme storage unavailable.', error);\n  }\n  document.documentElement.setAttribute(\n    'data-theme',\n    ['system', 'light', 'dark'].includes(theme) ? theme : 'system',\n  );\n</script>\n<!-- Load your page styles here, after the restoration script. -->\n\n<!-- In the body: -->\n<theme-switcher\n  storage-key=\"theme-switcher-early-demo\"\n  label=\"Saved appearance\"\n>\n</theme-switcher>",
+					"marked": "<mark>&lt;script&gt;</mark>\n<mark>  let theme;</mark>\n<mark>  try {</mark>\n<mark>    theme = localStorage.getItem('theme-switcher-early-demo');</mark>\n<mark>  } catch (error) {</mark>\n<mark>    console.warn('Theme storage unavailable.', error);</mark>\n<mark>  }</mark>\n<mark>  document.documentElement.setAttribute(</mark>\n<mark>    'data-theme',</mark>\n<mark>    ['system', 'light', 'dark'].includes(theme) ? theme : 'system',</mark>\n<mark>  );</mark>\n<mark>&lt;/script&gt;</mark>\n&lt;!-- Load your page styles here, after the restoration script. --&gt;\n\n&lt;!-- In the body: --&gt;\n<mark>&lt;theme-switcher\n  storage-key=&quot;theme-switcher-early-demo&quot;\n  label=&quot;Saved appearance&quot;\n&gt;</mark>\n<mark>&lt;/theme-switcher&gt;</mark>"
+				}
+			],
+			"storybook": false,
+			"storybookReason": "Changes document-level theme state or embeds an independent document; inline Storybook mounting is not supported.",
+			"html": "<iframe\n\tsrc=\"./early.html\"\n\ttitle=\"Saved theme restored in the head before styles load\"\n></iframe>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "pill-styling",
+			"title": "Restyle the segments",
+			"lang": "en",
+			"dir": "ltr",
+			"description": "<p>\n\tUse the inherited\n\t<a href=\"https://github.com/aarongustafson/form-multi-switch#styling\"\n\t\t><code>--multi-switch-*</code> properties</a\n\t>\n\tto change the shape and colors. Keep readable text, a visible selection, and\n\ta clear focus outline.\n</p>\n",
+			"labels": {
+				"code": "Pill segment styling code",
+				"live": "Live example"
+			},
+			"live": { "html": "live.html" },
+			"sources": [
+				{
+					"file": "snippet.html",
+					"language": "html",
+					"code": "<theme-switcher\n  class=\"pill\"\n  storage-key=\"theme-switcher-demo\"\n  label=\"Site appearance\"\n>\n</theme-switcher>",
+					"marked": "<mark>&lt;theme-switcher\n  class=&quot;pill&quot;\n  storage-key=&quot;theme-switcher-demo&quot;\n  label=&quot;Site appearance&quot;\n&gt;</mark>\n<mark>&lt;/theme-switcher&gt;</mark>"
+				},
+				{
+					"file": "snippet.css",
+					"language": "css",
+					"code": ".pill {\n  --multi-switch-radius: 999px;\n  --multi-switch-border: #173f63;\n  --multi-switch-background: #eef4ff;\n  --multi-switch-color: #173f63;\n  --multi-switch-selected-background: #173f63;\n  --multi-switch-selected-color: #fff;\n  --multi-switch-focus-color: #173f63;\n}",
+					"marked": "<mark>.pill {\n  --multi-switch-radius: 999px;\n  --multi-switch-border: #173f63;\n  --multi-switch-background: #eef4ff;\n  --multi-switch-color: #173f63;\n  --multi-switch-selected-background: #173f63;\n  --multi-switch-selected-color: #fff;\n  --multi-switch-focus-color: #173f63;\n}</mark>"
+				}
+			],
+			"storybook": false,
+			"storybookReason": "Changes document-level theme state or embeds an independent document; inline Storybook mounting is not supported.",
+			"html": "<theme-switcher\n\tclass=\"pill\"\n\tlabel=\"Site appearance\"\n\tstorage-key=\"theme-switcher-demo\"\n></theme-switcher>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "text-and-icons",
+			"title": "Add decorative icons beside text",
+			"lang": "en",
+			"dir": "ltr",
+			"description": "<p>\n\tCSS masks add icons without replacing the labels. Each mask uses the\n\tsegment’s current text color. In forced colors, the mask retains its paint\n\twhile the label keeps automatic color adjustment.\n</p>\n",
+			"labels": {
+				"code": "Text and decorative icons code",
+				"live": "Live example"
+			},
+			"live": { "html": "live.html" },
+			"sources": [
+				{
+					"file": "snippet.html",
+					"language": "html",
+					"code": "<theme-switcher\n  class=\"icons\"\n  storage-key=\"theme-switcher-demo\"\n  label=\"Icons and text\"\n>\n</theme-switcher>",
+					"marked": "<mark>&lt;theme-switcher\n  class=&quot;icons&quot;\n  storage-key=&quot;theme-switcher-demo&quot;\n  label=&quot;Icons and text&quot;\n&gt;</mark>\n<mark>&lt;/theme-switcher&gt;</mark>"
+				},
+				{
+					"file": "snippet.css",
+					"language": "css",
+					"code": ".icons [data-multi-switch-choice]::before {\n  content: '';\n  inline-size: 1.25em;\n  block-size: 1.25em;\n  flex-shrink: 0;\n  background: currentColor;\n  mask: var(--theme-icon) center / contain no-repeat;\n}\n.icons [data-value='system'] {\n  --theme-icon: url('../examples/assets/system.svg');\n}\n.icons [data-value='light'] {\n  --theme-icon: url('../examples/assets/light.svg');\n}\n.icons [data-value='dark'] {\n  --theme-icon: url('../examples/assets/dark.svg');\n}\n@media (forced-colors: active) {\n  .icons [data-multi-switch-choice]::before {\n    background: currentColor;\n    forced-color-adjust: none;\n  }\n}",
+					"marked": "<mark>.icons [data-multi-switch-choice]::before {\n  content: '';\n  inline-size: 1.25em;\n  block-size: 1.25em;\n  flex-shrink: 0;\n  background: currentColor;\n  mask: var(--theme-icon) center / contain no-repeat;\n}\n.icons [data-value='system'] {\n  --theme-icon: url('../examples/assets/system.svg');\n}\n.icons [data-value='light'] {\n  --theme-icon: url('../examples/assets/light.svg');\n}\n.icons [data-value='dark'] {\n  --theme-icon: url('../examples/assets/dark.svg');\n}\n@media (forced-colors: active) {\n  .icons [data-multi-switch-choice]::before {\n    background: currentColor;\n    forced-color-adjust: none;\n  }\n}</mark>"
+				}
+			],
+			"storybook": false,
+			"storybookReason": "Changes document-level theme state or embeds an independent document; inline Storybook mounting is not supported.",
+			"html": "<theme-switcher\n\tclass=\"icons\"\n\tlabel=\"Icons and text\"\n\tstorage-key=\"theme-switcher-demo\"\n></theme-switcher>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "icon-only-control",
+			"title": "Hide choice text and the legend visually",
+			"lang": "en",
+			"dir": "ltr",
+			"description": "<p>\n\t<code>icon-only</code> visually hides choice text, but doesn’t add icons or\n\thide the legend. This example reuses the masks above and separately hides\n\tthe legend with your own CSS. The label text and group name remain available\n\tto assistive technology. Keep visible context for the control’s purpose.\n</p>\n",
+			"labels": {
+				"code": "Icon-only control and hidden legend code",
+				"live": "Live example"
+			},
+			"live": { "html": "live.html" },
+			"sources": [
+				{
+					"file": "snippet.html",
+					"language": "html",
+					"code": "<theme-switcher\n  class=\"icons hide-legend\"\n  icon-only\n  storage-key=\"theme-switcher-demo\"\n  label=\"Icon-only appearance\"\n>\n</theme-switcher>",
+					"marked": "<mark>&lt;theme-switcher\n  class=&quot;icons hide-legend&quot;\n  icon-only\n  storage-key=&quot;theme-switcher-demo&quot;\n  label=&quot;Icon-only appearance&quot;\n&gt;</mark>\n<mark>&lt;/theme-switcher&gt;</mark>"
+				},
+				{
+					"file": "snippet.css",
+					"language": "css",
+					"code": "/* Reuse the .icons rules above. */\ntheme-switcher.hide-legend legend {\n  position: absolute;\n  inline-size: 1px;\n  block-size: 1px;\n  padding: 0;\n  margin: -1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n  border: 0;\n}",
+					"marked": "<mark>/* Reuse the .icons rules above. */\ntheme-switcher.hide-legend legend {\n  position: absolute;\n  inline-size: 1px;\n  block-size: 1px;\n  padding: 0;\n  margin: -1px;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n  border: 0;\n}</mark>"
+				}
+			],
+			"storybook": false,
+			"storybookReason": "Changes document-level theme state or embeds an independent document; inline Storybook mounting is not supported.",
+			"html": "<theme-switcher\n\tid=\"icon-only\"\n\tclass=\"icons hide-legend\"\n\ticon-only=\"\"\n\tlabel=\"Icon-only appearance\"\n\tstorage-key=\"theme-switcher-demo\"\n></theme-switcher>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "extra-document",
+			"title": "Extra reading palette",
+			"lang": "en",
+			"dir": "ltr",
+			"description": "<p>Extra reading palette. This example has its own document and theme state.</p>\n",
+			"labels": {
+				"code": "Extra reading palette code",
+				"live": "Independent example"
+			},
+			"live": {
+				"context": "document",
+				"html": "live.html",
+				"styles": ["document.css"],
+				"head": "head.html",
+				"registration": "registration.html",
+				"output": "demo/extra.html"
+			},
+			"frame": {
+				"title": "Extra reading palette",
+				"openLabel": "Open extra reading palette",
+				"height": 400
+			},
+			"sources": [
+				{
+					"file": "live.html",
+					"language": "html",
+					"code": "<section id=\"sepia-reading-palette\" class=\"embedded-example\">\n  <h2>Add a Sepia reading palette</h2>\n  <theme-switcher\n    storage=\"none\"\n    label=\"Reading palette\"\n    choices='[{\"label\":\"System\",\"value\":\"system\"},{\"label\":\"Light\",\"value\":\"light\"},{\"label\":\"Dark\",\"value\":\"dark\"},{\"label\":\"Sepia\",\"value\":\"sepia\"}]'\n  >\n  </theme-switcher>\n  <p>\n    This paragraph uses the selected page palette. Sepia has its own\n    background and text colors.\n  </p>\n  <p>\n    <small\n      >This example doesn’t save your choice or change the parent\n      page.</small\n    >\n  </p>\n</section>",
+					"marked": "&lt;section id=&quot;sepia-reading-palette&quot; class=&quot;embedded-example&quot;&gt;\n  &lt;h2&gt;Add a Sepia reading palette&lt;/h2&gt;\n  <mark>&lt;theme-switcher\n    storage=&quot;none&quot;\n    label=&quot;Reading palette&quot;\n    choices='[{&quot;label&quot;:&quot;System&quot;,&quot;value&quot;:&quot;system&quot;},{&quot;label&quot;:&quot;Light&quot;,&quot;value&quot;:&quot;light&quot;},{&quot;label&quot;:&quot;Dark&quot;,&quot;value&quot;:&quot;dark&quot;},{&quot;label&quot;:&quot;Sepia&quot;,&quot;value&quot;:&quot;sepia&quot;}]'\n  &gt;</mark>\n  <mark>&lt;/theme-switcher&gt;</mark>\n  &lt;p&gt;\n    This paragraph uses the selected page palette. Sepia has its own\n    background and text colors.\n  &lt;/p&gt;\n  &lt;p&gt;\n    &lt;small\n      &gt;This example doesn’t save your choice or change the parent\n      page.&lt;/small\n    &gt;\n  &lt;/p&gt;\n&lt;/section&gt;"
+				}
+			],
+			"storybook": false,
+			"storybookReason": "Requires an isolated document; the inline Storybook adapter does not support document contexts.",
+			"documentPath": "extra.html",
+			"registration": "<script type=\"importmap\">\n\t{\n\t\t\"imports\": {\n\t\t\t\"@aarongustafson/form-multi-switch\": \"https://unpkg.com/@aarongustafson/form-multi-switch@1.0.0/index.js\"\n\t\t}\n\t}\n</script>\n<script type=\"module\" src=\"../define.js\"></script>\n",
+			"head": "<link rel=\"stylesheet\" href=\"./demo-shell.css\" />\n",
+			"html": "<section id=\"sepia-reading-palette\" class=\"embedded-example\">\n\t<h2>Add a Sepia reading palette</h2>\n\t<theme-switcher\n\t\tstorage=\"none\"\n\t\tlabel=\"Reading palette\"\n\t\tchoices='[{\"label\":\"System\",\"value\":\"system\"},{\"label\":\"Light\",\"value\":\"light\"},{\"label\":\"Dark\",\"value\":\"dark\"},{\"label\":\"Sepia\",\"value\":\"sepia\"}]'\n\t>\n\t</theme-switcher>\n\t<p>\n\t\tThis paragraph uses the selected page palette. Sepia has its own\n\t\tbackground and text colors.\n\t</p>\n\t<p>\n\t\t<small\n\t\t\t>This example doesn’t save your choice or change the parent\n\t\t\tpage.</small\n\t\t>\n\t</p>\n</section>\n",
+			"styles": "body {\n\tfont:\n\t\t1rem/1.6 system-ui,\n\t\tsans-serif;\n\tmax-inline-size: 80rem;\n\tmargin-inline: auto;\n\tpadding: 1rem;\n\tcolor: var(--page-color, CanvasText);\n\tbackground: var(--page-background, Canvas);\n}\n.embedded-example output {\n\tdisplay: block;\n\toverflow-wrap: anywhere;\n}\n",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "early-document",
+			"title": "Early theme restoration",
+			"lang": "en",
+			"dir": "ltr",
+			"description": "<p>\n\tEarly theme restoration. This example has its own document and theme state.\n</p>\n",
+			"labels": {
+				"code": "Early theme restoration code",
+				"live": "Independent example"
+			},
+			"live": {
+				"context": "document",
+				"html": "live.html",
+				"styles": ["document.css"],
+				"head": "head.html",
+				"registration": "registration.html",
+				"output": "demo/early.html"
+			},
+			"frame": {
+				"title": "Early theme restoration",
+				"openLabel": "Open early theme restoration",
+				"height": 400
+			},
+			"sources": [
+				{
+					"file": "head.html",
+					"language": "html",
+					"code": "<script>\n  let theme;\n  try {\n    theme = localStorage.getItem('theme-switcher-early-demo');\n  } catch (error) {\n    console.warn('Theme storage unavailable.', error);\n  }\n  document.documentElement.setAttribute(\n    'data-theme',\n    ['system', 'light', 'dark'].includes(theme) ? theme : 'system',\n  );\n</script>",
+					"marked": "<mark>&lt;script&gt;</mark>\n<mark>  let theme;</mark>\n<mark>  try {</mark>\n<mark>    theme = localStorage.getItem('theme-switcher-early-demo');</mark>\n<mark>  } catch (error) {</mark>\n<mark>    console.warn('Theme storage unavailable.', error);</mark>\n<mark>  }</mark>\n<mark>  document.documentElement.setAttribute(</mark>\n<mark>    'data-theme',</mark>\n<mark>    ['system', 'light', 'dark'].includes(theme) ? theme : 'system',</mark>\n<mark>  );</mark>\n<mark>&lt;/script&gt;</mark>"
+				},
+				{
+					"file": "live.html",
+					"language": "html",
+					"code": "<section id=\"early-saved-appearance\" class=\"embedded-example\">\n  <h2>Restore the saved appearance before styles load</h2>\n  <theme-switcher\n    storage-key=\"theme-switcher-early-demo\"\n    label=\"Saved appearance\"\n  ></theme-switcher>\n  <p>\n    Choose a theme, then\n    <a href=\"./early.html\">reload this example</a>. The script in the head\n    restores your choice before the stylesheet and component load, or\n    follows System if no valid choice is saved.\n  </p>\n  <p>\n    This frame uses its own storage key, so your choice doesn’t change the\n    other demos.\n  </p>\n</section>",
+					"marked": "&lt;section id=&quot;early-saved-appearance&quot; class=&quot;embedded-example&quot;&gt;\n  &lt;h2&gt;Restore the saved appearance before styles load&lt;/h2&gt;\n  <mark>&lt;theme-switcher\n    storage-key=&quot;theme-switcher-early-demo&quot;\n    label=&quot;Saved appearance&quot;\n  &gt;&lt;/theme-switcher&gt;</mark>\n  &lt;p&gt;\n    Choose a theme, then\n    &lt;a href=&quot;./early.html&quot;&gt;reload this example&lt;/a&gt;. The script in the head\n    restores your choice before the stylesheet and component load, or\n    follows System if no valid choice is saved.\n  &lt;/p&gt;\n  &lt;p&gt;\n    This frame uses its own storage key, so your choice doesn’t change the\n    other demos.\n  &lt;/p&gt;\n&lt;/section&gt;"
+				}
+			],
+			"storybook": false,
+			"storybookReason": "Requires an isolated document; the inline Storybook adapter does not support document contexts.",
+			"documentPath": "early.html",
+			"registration": "<script type=\"importmap\">\n\t{\n\t\t\"imports\": {\n\t\t\t\"@aarongustafson/form-multi-switch\": \"https://unpkg.com/@aarongustafson/form-multi-switch@1.0.0/index.js\"\n\t\t}\n\t}\n</script>\n<script type=\"module\" src=\"../define.js\"></script>\n",
+			"head": "<script>\n\tlet theme;\n\ttry {\n\t\ttheme = localStorage.getItem('theme-switcher-early-demo');\n\t} catch (error) {\n\t\tconsole.warn('Theme storage unavailable.', error);\n\t}\n\tdocument.documentElement.setAttribute(\n\t\t'data-theme',\n\t\t['system', 'light', 'dark'].includes(theme) ? theme : 'system',\n\t);\n</script>\n<link rel=\"stylesheet\" href=\"./demo-shell.css\" />\n",
+			"html": "<section id=\"early-saved-appearance\" class=\"embedded-example\">\n\t<h2>Restore the saved appearance before styles load</h2>\n\t<theme-switcher\n\t\tstorage-key=\"theme-switcher-early-demo\"\n\t\tlabel=\"Saved appearance\"\n\t></theme-switcher>\n\t<p>\n\t\tChoose a theme, then\n\t\t<a href=\"./early.html\">reload this example</a>. The script in the head\n\t\trestores your choice before the stylesheet and component load, or\n\t\tfollows System if no valid choice is saved.\n\t</p>\n\t<p>\n\t\tThis frame uses its own storage key, so your choice doesn’t change the\n\t\tother demos.\n\t</p>\n</section>\n",
+			"styles": "body {\n\tfont:\n\t\t1rem/1.6 system-ui,\n\t\tsans-serif;\n\tmax-inline-size: 80rem;\n\tmargin-inline: auto;\n\tpadding: 1rem;\n\tcolor: var(--page-color, CanvasText);\n\tbackground: var(--page-background, Canvas);\n}\n.embedded-example output {\n\tdisplay: block;\n\toverflow-wrap: anywhere;\n}\n",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "storage-document",
+			"title": "Unavailable storage example",
+			"lang": "en",
+			"dir": "ltr",
+			"description": "<p>\n\tUnavailable storage example. This example has its own document and theme\n\tstate.\n</p>\n",
+			"labels": {
+				"code": "Unavailable storage example code",
+				"live": "Independent example"
+			},
+			"live": {
+				"context": "document",
+				"html": "live.html",
+				"styles": ["document.css"],
+				"head": "head.html",
+				"registration": "registration.html",
+				"output": "demo/storage.html",
+				"behavior": { "file": "behavior.js", "export": "mountStorage" }
+			},
+			"frame": {
+				"title": "Unavailable storage example",
+				"openLabel": "Open unavailable storage example",
+				"height": 400
+			},
+			"sources": [
+				{
+					"file": "live.html",
+					"language": "html",
+					"code": "<section\n  id=\"storage-failure-diagnostics\"\n  class=\"embedded-example\"\n  data-storage-blocked-message=\"Storage intentionally blocked for this demo.\"\n>\n  <h2>Keep theme changes working when storage fails</h2>\n  <theme-switcher label=\"Theme with blocked storage\"></theme-switcher>\n  <output role=\"status\" data-message=\"{phase}: {message}\"\n    >Waiting for the simulated storage restriction.</output\n  >\n  <p>The page still changes theme, but this example can’t save the choice.</p>\n</section>",
+					"marked": "&lt;section\n  id=&quot;storage-failure-diagnostics&quot;\n  class=&quot;embedded-example&quot;\n  data-storage-blocked-message=&quot;Storage intentionally blocked for this demo.&quot;\n&gt;\n  &lt;h2&gt;Keep theme changes working when storage fails&lt;/h2&gt;\n  <mark>&lt;theme-switcher label=&quot;Theme with blocked storage&quot;&gt;&lt;/theme-switcher&gt;</mark>\n  &lt;output role=&quot;status&quot; data-message=&quot;{phase}: {message}&quot;\n    &gt;Waiting for the simulated storage restriction.&lt;/output\n  &gt;\n  &lt;p&gt;The page still changes theme, but this example can’t save the choice.&lt;/p&gt;\n&lt;/section&gt;"
+				}
+			],
+			"storybook": false,
+			"storybookReason": "Requires an isolated document; the inline Storybook adapter does not support document contexts.",
+			"documentPath": "storage.html",
+			"registration": "<script type=\"importmap\">\n\t{\n\t\t\"imports\": {\n\t\t\t\"@aarongustafson/form-multi-switch\": \"https://unpkg.com/@aarongustafson/form-multi-switch@1.0.0/index.js\"\n\t\t}\n\t}\n</script>\n",
+			"head": "<link rel=\"stylesheet\" href=\"./demo-shell.css\" />\n",
+			"html": "<section\n\tid=\"storage-failure-diagnostics\"\n\tclass=\"embedded-example\"\n\tdata-storage-blocked-message=\"Storage intentionally blocked for this demo.\"\n>\n\t<h2>Keep theme changes working when storage fails</h2>\n\t<theme-switcher label=\"Theme with blocked storage\"></theme-switcher>\n\t<output role=\"status\" data-message=\"{phase}: {message}\"\n\t\t>Waiting for the simulated storage restriction.</output\n\t>\n\t<p>The page still changes theme, but this example can’t save the choice.</p>\n</section>\n",
+			"styles": "body {\n\tfont:\n\t\t1rem/1.6 system-ui,\n\t\tsans-serif;\n\tmax-inline-size: 80rem;\n\tmargin-inline: auto;\n\tpadding: 1rem;\n\tcolor: var(--page-color, CanvasText);\n\tbackground: var(--page-background, Canvas);\n}\n.embedded-example output {\n\tdisplay: block;\n\toverflow-wrap: anywhere;\n}\n",
+			"behavior": "export function mountStorage(root) {\n\tconst view = root.ownerDocument.defaultView;\n\tconst section = root.querySelector('[data-storage-blocked-message]');\n\tconst status = root.querySelector('output');\n\tconst original = Object.getOwnPropertyDescriptor(view, 'localStorage');\n\tconst report = ({ detail }) => {\n\t\tstatus.textContent = status.dataset.message\n\t\t\t.replace('{phase}', detail.phase)\n\t\t\t.replace('{message}', detail.error.message);\n\t};\n\troot.addEventListener('theme-switcher:error', report);\n\tObject.defineProperty(view, 'localStorage', {\n\t\tconfigurable: true,\n\t\tget() {\n\t\t\tthrow new DOMException(\n\t\t\t\tsection.dataset.storageBlockedMessage,\n\t\t\t\t'SecurityError',\n\t\t\t);\n\t\t},\n\t});\n\tlet disposed = false;\n\timport('../../define.js').catch((error) => {\n\t\tif (!disposed) report({ detail: { phase: 'load', error } });\n\t});\n\treturn () => {\n\t\tdisposed = true;\n\t\troot.removeEventListener('theme-switcher:error', report);\n\t\tif (original) Object.defineProperty(view, 'localStorage', original);\n\t\telse delete view.localStorage;\n\t};\n}\n",
+			"behaviorPath": "../examples/storage-document/behavior.js"
+		},
+		{
+			"id": "cookie-document",
+			"title": "Cookie-backed theme preference",
+			"lang": "en",
+			"dir": "ltr",
+			"description": "<p>\n\tCookie-backed theme preference. This example has its own document and theme\n\tstate.\n</p>\n",
+			"labels": {
+				"code": "Cookie-backed theme preference code",
+				"live": "Independent example"
+			},
+			"live": {
+				"context": "document",
+				"html": "live.html",
+				"styles": ["document.css"],
+				"head": "head.html",
+				"registration": "registration.html",
+				"output": "demo/cookie.html"
+			},
+			"frame": {
+				"title": "Cookie-backed theme preference",
+				"openLabel": "Open cookie-backed theme preference",
+				"height": 400
+			},
+			"sources": [
+				{
+					"file": "live.html",
+					"language": "html",
+					"code": "<section id=\"cookie-saved-appearance\" class=\"embedded-example\">\n  <h2>Save a preference in both stores</h2>\n  <theme-switcher\n    storage-key=\"theme-switcher-cookie-demo\"\n    cookie=\"\"\n    label=\"Saved site appearance\"\n  ></theme-switcher>\n  <p>\n    Select a theme here to save it to localStorage and a cookie named\n    <code>theme-switcher-cookie-demo</code>. Reload to restore it.\n  </p>\n</section>",
+					"marked": "&lt;section id=&quot;cookie-saved-appearance&quot; class=&quot;embedded-example&quot;&gt;\n  &lt;h2&gt;Save a preference in both stores&lt;/h2&gt;\n  <mark>&lt;theme-switcher\n    storage-key=&quot;theme-switcher-cookie-demo&quot;\n    cookie=&quot;&quot;\n    label=&quot;Saved site appearance&quot;\n  &gt;&lt;/theme-switcher&gt;</mark>\n  &lt;p&gt;\n    Select a theme here to save it to localStorage and a cookie named\n    &lt;code&gt;theme-switcher-cookie-demo&lt;/code&gt;. Reload to restore it.\n  &lt;/p&gt;\n&lt;/section&gt;"
+				}
+			],
+			"storybook": false,
+			"storybookReason": "Requires an isolated document; the inline Storybook adapter does not support document contexts.",
+			"documentPath": "cookie.html",
+			"registration": "<script type=\"importmap\">\n\t{\n\t\t\"imports\": {\n\t\t\t\"@aarongustafson/form-multi-switch\": \"https://unpkg.com/@aarongustafson/form-multi-switch@1.0.0/index.js\"\n\t\t}\n\t}\n</script>\n<script type=\"module\" src=\"../define.js\"></script>\n",
+			"head": "<link rel=\"stylesheet\" href=\"./demo-shell.css\" />\n",
+			"html": "<section id=\"cookie-saved-appearance\" class=\"embedded-example\">\n\t<h2>Save a preference in both stores</h2>\n\t<theme-switcher\n\t\tstorage-key=\"theme-switcher-cookie-demo\"\n\t\tcookie=\"\"\n\t\tlabel=\"Saved site appearance\"\n\t></theme-switcher>\n\t<p>\n\t\tSelect a theme here to save it to localStorage and a cookie named\n\t\t<code>theme-switcher-cookie-demo</code>. Reload to restore it.\n\t</p>\n</section>\n",
+			"styles": "body {\n\tfont:\n\t\t1rem/1.6 system-ui,\n\t\tsans-serif;\n\tmax-inline-size: 80rem;\n\tmargin-inline: auto;\n\tpadding: 1rem;\n\tcolor: var(--page-color, CanvasText);\n\tbackground: var(--page-background, Canvas);\n}\n.embedded-example output {\n\tdisplay: block;\n\toverflow-wrap: anywhere;\n}\n",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "fallback-document",
+			"title": "Native fallback",
+			"lang": "en",
+			"dir": "ltr",
+			"description": "<p>Native fallback. This example has its own document and theme state.</p>\n",
+			"labels": {
+				"code": "Native fallback code",
+				"live": "Independent example"
+			},
+			"live": {
+				"context": "document",
+				"html": "live.html",
+				"styles": ["document.css"],
+				"head": "head.html",
+				"registration": "registration.html",
+				"output": "demo/fallback.html"
+			},
+			"frame": {
+				"title": "Native fallback",
+				"openLabel": "Open native fallback",
+				"height": 400
+			},
+			"sources": [
+				{
+					"file": "live.html",
+					"language": "html",
+					"code": "<section id=\"native-form-submission\" class=\"embedded-example\">\n  <h2>Submit native theme radios</h2>\n  <form action=\"./fallback.html\" method=\"get\">\n    <theme-switcher>\n      <fieldset>\n        <legend>Color theme</legend>\n        <label\n          ><input\n            type=\"radio\"\n            name=\"theme\"\n            value=\"system\"\n            checked=\"\"\n          />System</label\n        >\n        <label\n          ><input\n            type=\"radio\"\n            name=\"theme\"\n            value=\"light\"\n          />Light</label\n        >\n        <label\n          ><input type=\"radio\" name=\"theme\" value=\"dark\" />Dark</label\n        >\n      </fieldset>\n    </theme-switcher>\n    <p><button>Submit to the URL</button></p>\n  </form>\n  <p>\n    No component module is loaded. You can choose and submit a value, but\n    the page theme won’t change.\n  </p>\n</section>",
+					"marked": "&lt;section id=&quot;native-form-submission&quot; class=&quot;embedded-example&quot;&gt;\n  &lt;h2&gt;Submit native theme radios&lt;/h2&gt;\n  &lt;form action=&quot;./fallback.html&quot; method=&quot;get&quot;&gt;\n    <mark>&lt;theme-switcher&gt;</mark>\n      &lt;fieldset&gt;\n        &lt;legend&gt;Color theme&lt;/legend&gt;\n        &lt;label\n          &gt;&lt;input\n            type=&quot;radio&quot;\n            name=&quot;theme&quot;\n            value=&quot;system&quot;\n            checked=&quot;&quot;\n          /&gt;System&lt;/label\n        &gt;\n        &lt;label\n          &gt;&lt;input\n            type=&quot;radio&quot;\n            name=&quot;theme&quot;\n            value=&quot;light&quot;\n          /&gt;Light&lt;/label\n        &gt;\n        &lt;label\n          &gt;&lt;input type=&quot;radio&quot; name=&quot;theme&quot; value=&quot;dark&quot; /&gt;Dark&lt;/label\n        &gt;\n      &lt;/fieldset&gt;\n    <mark>&lt;/theme-switcher&gt;</mark>\n    &lt;p&gt;&lt;button&gt;Submit to the URL&lt;/button&gt;&lt;/p&gt;\n  &lt;/form&gt;\n  &lt;p&gt;\n    No component module is loaded. You can choose and submit a value, but\n    the page theme won’t change.\n  &lt;/p&gt;\n&lt;/section&gt;"
+				}
+			],
+			"storybook": false,
+			"storybookReason": "Requires an isolated document; the inline Storybook adapter does not support document contexts.",
+			"documentPath": "fallback.html",
+			"registration": "",
+			"head": "<link rel=\"stylesheet\" href=\"./demo-shell.css\" />\n",
+			"html": "<section id=\"native-form-submission\" class=\"embedded-example\">\n\t<h2>Submit native theme radios</h2>\n\t<form action=\"./fallback.html\" method=\"get\">\n\t\t<theme-switcher>\n\t\t\t<fieldset>\n\t\t\t\t<legend>Color theme</legend>\n\t\t\t\t<label\n\t\t\t\t\t><input\n\t\t\t\t\t\ttype=\"radio\"\n\t\t\t\t\t\tname=\"theme\"\n\t\t\t\t\t\tvalue=\"system\"\n\t\t\t\t\t\tchecked=\"\"\n\t\t\t\t\t/>System</label\n\t\t\t\t>\n\t\t\t\t<label\n\t\t\t\t\t><input\n\t\t\t\t\t\ttype=\"radio\"\n\t\t\t\t\t\tname=\"theme\"\n\t\t\t\t\t\tvalue=\"light\"\n\t\t\t\t\t/>Light</label\n\t\t\t\t>\n\t\t\t\t<label\n\t\t\t\t\t><input type=\"radio\" name=\"theme\" value=\"dark\" />Dark</label\n\t\t\t\t>\n\t\t\t</fieldset>\n\t\t</theme-switcher>\n\t\t<p><button>Submit to the URL</button></p>\n\t</form>\n\t<p>\n\t\tNo component module is loaded. You can choose and submit a value, but\n\t\tthe page theme won’t change.\n\t</p>\n</section>\n",
+			"styles": "body {\n\tfont:\n\t\t1rem/1.6 system-ui,\n\t\tsans-serif;\n\tmax-inline-size: 80rem;\n\tmargin-inline: auto;\n\tpadding: 1rem;\n\tcolor: var(--page-color, CanvasText);\n\tbackground: var(--page-background, Canvas);\n}\n.embedded-example output {\n\tdisplay: block;\n\toverflow-wrap: anywhere;\n}\n",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "esm-postpublication",
+			"title": "Postpublication import example",
+			"lang": "en",
+			"dir": "ltr",
+			"description": "<p>\n\tThis page displays source only. It doesn’t execute the import or render a\n\tlive picker. After the referenced versions are published, esm.sh can bundle\n\tthe base dependency:\n</p>\n",
+			"labels": {
+				"code": "Integration source",
+				"live": "Integration notes"
+			},
+			"live": { "html": "live.html" },
+			"sources": [
+				{
+					"file": "snippet.html",
+					"language": "html",
+					"code": "<script type=\"module\">\n  import { ThemeSwitcherElement } from 'https://esm.sh/@aarongustafson/theme-switcher@1.1.1/theme-switcher.js?bundle&target=es2022';\n  customElements.define('theme-switcher', ThemeSwitcherElement);\n</script>\n<theme-switcher label=\"Color theme\"> </theme-switcher>",
+					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;</mark>\n<mark>  import { ThemeSwitcherElement } from 'https://esm.sh/@aarongustafson/theme-switcher@1.1.1/theme-switcher.js?bundle&amp;target=es2022';</mark>\n<mark>  customElements.define('theme-switcher', ThemeSwitcherElement);</mark>\n<mark>&lt;/script&gt;</mark>\n<mark>&lt;theme-switcher label=&quot;Color theme&quot;&gt;</mark> <mark>&lt;/theme-switcher&gt;</mark>"
+				}
+			],
+			"storybook": false,
+			"storybookReason": "Postpublication integration source only; this page does not register or mount a live theme picker.",
+			"html": "<p>\n\t<a href=\"./\">Use the working local demos</a>. The generated drop-in control\n\tshown here has no usable controls before upgrade or without JavaScript. You\n\tcan\n\t<a href=\"./index.html#native-radios\">supply radio markup instead</a>\n\tfor native selection and form submission.\n</p>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "unpkg-postpublication",
+			"title": "Postpublication import-map example",
+			"lang": "en",
+			"dir": "ltr",
+			"description": "<p>\n\tThis page displays source only. It doesn’t execute the import map or\n\tregistration module, or render a live picker. After the referenced versions\n\tare published, use an import map to resolve the base package before loading\n\tthe registration module:\n</p>\n",
+			"labels": {
+				"code": "Integration source",
+				"live": "Integration notes"
+			},
+			"live": { "html": "live.html" },
+			"sources": [
+				{
+					"file": "snippet.html",
+					"language": "html",
+					"code": "<script type=\"importmap\">\n  {\n    \"imports\": {\n      \"@aarongustafson/form-multi-switch\": \"https://unpkg.com/@aarongustafson/form-multi-switch@1.0.0/index.js\"\n    }\n  }\n</script>\n<script\n  type=\"module\"\n  src=\"https://unpkg.com/@aarongustafson/theme-switcher@1.1.1/define.js\"\n></script>\n<theme-switcher label=\"Color theme\"> </theme-switcher>",
+					"marked": "<mark>&lt;script type=&quot;importmap&quot;&gt;</mark>\n<mark>  {</mark>\n<mark>    &quot;imports&quot;: {</mark>\n<mark>      &quot;@aarongustafson/form-multi-switch&quot;: &quot;https://unpkg.com/@aarongustafson/form-multi-switch@1.0.0/index.js&quot;</mark>\n<mark>    }</mark>\n<mark>  }</mark>\n<mark>&lt;/script&gt;</mark>\n<mark>&lt;script</mark>\n<mark>  type=&quot;module&quot;</mark>\n<mark>  src=&quot;https://unpkg.com/@aarongustafson/theme-switcher@1.1.1/define.js&quot;</mark>\n<mark>&gt;&lt;/script&gt;</mark>\n<mark>&lt;theme-switcher label=&quot;Color theme&quot;&gt;</mark> <mark>&lt;/theme-switcher&gt;</mark>"
+				}
+			],
+			"storybook": false,
+			"storybookReason": "Postpublication integration source only; this page does not register or mount a live theme picker.",
+			"html": "<p>\n\t<a href=\"./\">Use the working local demos</a>. The generated drop-in control\n\tshown here has no usable controls before upgrade or without JavaScript. You\n\tcan\n\t<a href=\"./index.html#native-radios\">supply radio markup instead</a>\n\tfor native selection and form submission.\n</p>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		}
+	],
+	"assets": [
+		{ "file": "system.svg", "output": "examples/assets/system.svg" },
+		{ "file": "light.svg", "output": "examples/assets/light.svg" },
+		{ "file": "dark.svg", "output": "examples/assets/dark.svg" },
+		{
+			"file": "generated-control/behavior.js",
+			"output": "examples/assets/generated-control.js"
+		},
+		{
+			"file": "assets/walkthrough.js",
+			"output": "examples/assets/walkthrough.js"
+		}
+	]
+}

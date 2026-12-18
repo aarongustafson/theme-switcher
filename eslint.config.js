@@ -5,6 +5,15 @@ export default [
 	...eslintConfig,
 	eslintConfigPrettier,
 	{
+		files: ['scripts/build-examples.js', 'scripts/build-pages.js'],
+		rules: {
+			'import-x/no-extraneous-dependencies': [
+				'error',
+				{ devDependencies: true },
+			],
+		},
+	},
+	{
 		files: ['demo/code-examples.js'],
 		rules: {
 			'import-x/no-unresolved': ['error', { ignore: ['^https://'] }],
@@ -13,6 +22,7 @@ export default [
 	{
 		ignores: [
 			'node_modules/**',
+			'_site/**',
 			'coverage/**',
 			'**/*.html',
 			'test/types.ts',

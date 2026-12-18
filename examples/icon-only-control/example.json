@@ -1,0 +1,18 @@
+{
+	"id": "icon-only-control",
+	"title": "Hide choice text and the legend visually",
+	"lang": "en",
+	"dir": "ltr",
+	"description": "description.html",
+	"labels": {
+		"code": "Icon-only control and hidden legend code",
+		"live": "Live example"
+	},
+	"live": { "html": "live.html" },
+	"sources": [
+		{ "file": "snippet.html", "language": "html" },
+		{ "file": "snippet.css", "language": "css" }
+	],
+	"storybook": false,
+	"storybookReason": "Changes document-level theme state or embeds an independent document; inline Storybook mounting is not supported."
+}

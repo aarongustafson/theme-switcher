@@ -1,0 +1,12 @@
+{
+	"id": "arabic-rtl",
+	"title": "Use Arabic labels and right-to-left layout",
+	"lang": "ar",
+	"dir": "rtl",
+	"description": "description.html",
+	"labels": { "code": "شفرة التسميات العربية", "live": "مثال تفاعلي" },
+	"live": { "html": "live.html" },
+	"sources": [{ "file": "snippet.html", "language": "html" }],
+	"storybook": false,
+	"storybookReason": "Changes document-level theme state or embeds an independent document; inline Storybook mounting is not supported."
+}

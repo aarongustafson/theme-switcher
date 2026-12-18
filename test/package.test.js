@@ -1,13 +1,11 @@
 import {
 	readFileSync,
 	existsSync,
-	mkdtempSync,
 	mkdirSync,
-	copyFileSync,
+	cpSync,
 	writeFileSync,
 	rmSync,
 } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
@@ -22,6 +20,42 @@ const manifest = JSON.parse(
 	readFileSync(new URL('custom-elements.json', root), 'utf8'),
 );
 const pkg = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'));
+
+function fixtureGitEnvironment(inherited, globalConfig) {
+	return {
+		...Object.fromEntries(
+			Object.entries(inherited).filter(
+				([key]) => !key.startsWith('GIT_'),
+			),
+		),
+		GIT_CONFIG_NOSYSTEM: '1',
+		GIT_CONFIG_GLOBAL: globalConfig,
+	};
+}
+
+function fixtureSigningSetting(file, directory, inherited) {
+	return execFileSync(
+		'git',
+		['config', '--file', file, '--get', 'commit.gpgSign'],
+		{
+			cwd: directory,
+			env: fixtureGitEnvironment(inherited, file),
+			encoding: 'utf8',
+		},
+	).trim();
+}
+
+function fixtureNpmEnvironment(inherited, userConfig, globalConfig) {
+	return {
+		...Object.fromEntries(
+			Object.entries(inherited).filter(
+				([key]) => !/^npm_config_/i.test(key),
+			),
+		),
+		npm_config_userconfig: userConfig,
+		npm_config_globalconfig: globalConfig,
+	};
+}
 
 describe('package contracts', () => {
 	it('trims block-edge margins inside demo sections', () => {
@@ -71,49 +105,354 @@ describe('package contracts', () => {
 		);
 	});
 
-	it('updates and stages both versioned CDN demos without changing the base pin', () => {
-		const directory = mkdtempSync(join(tmpdir(), 'theme-version-test-'));
+	it('isolates fixture children from inherited Git redirection and config injection', () => {
+		const fixtureRoot = join(
+			cwd(),
+			'.workspace',
+			`theme-git-env-${process.pid}`,
+		);
+		const directory = join(fixtureRoot, 'checkout');
+		const decoy = join(fixtureRoot, 'decoy');
+		const emptyConfig = join(fixtureRoot, 'empty.gitconfig');
+		const developerConfig = join(fixtureRoot, 'developer.gitconfig');
+		const sentinel = join(decoy, 'index.sentinel');
 		try {
-			mkdirSync(join(directory, 'scripts'));
-			mkdirSync(join(directory, 'demo'));
-			writeFileSync(
-				join(directory, 'package.json'),
-				JSON.stringify({
-					type: 'module',
-					name: pkg.name,
-					version: '9.8.7',
-				}),
+			mkdirSync(directory, { recursive: true });
+			mkdirSync(decoy, { recursive: true });
+			writeFileSync(emptyConfig, '');
+			writeFileSync(developerConfig, '[commit]\n\tgpgSign = true\n');
+			writeFileSync(sentinel, 'synthetic index sentinel\n');
+			// Bootstrap decoys independently of the environment helper under test.
+			const ordinaryEnvironment = Object.fromEntries(
+				Object.entries(process.env).filter(
+					([key]) => !key.startsWith('GIT_'),
+				),
 			);
-			copyFileSync(
-				new URL('scripts/update-demo-versions.js', root),
-				join(directory, 'scripts/update-demo-versions.js'),
-			);
-			for (const file of ['esm.html', 'unpkg.html'])
-				copyFileSync(
-					new URL(`demo/${file}`, root),
-					join(directory, 'demo', file),
-				);
-			execFileSync(process.execPath, [
-				join(directory, 'scripts/update-demo-versions.js'),
-			]);
-			for (const file of ['esm.html', 'unpkg.html']) {
-				const demo = readFileSync(
-					join(directory, 'demo', file),
-					'utf8',
-				);
-				expect(demo).toContain(`${pkg.name}@9.8.7/`);
+			const bootstrap = {
+				...ordinaryEnvironment,
+				GIT_CONFIG_NOSYSTEM: '1',
+				GIT_CONFIG_GLOBAL: emptyConfig,
+			};
+			for (const cwd of [directory, decoy]) {
+				execFileSync('git', ['init', '--quiet'], {
+					cwd,
+					env: bootstrap,
+				});
+				execFileSync('git', ['config', 'commit.gpgSign', 'false'], {
+					cwd,
+					env: bootstrap,
+				});
 			}
 			expect(
-				readFileSync(join(directory, 'demo/unpkg.html'), 'utf8'),
-			).toContain('@aarongustafson/form-multi-switch@1.0.0/index.js');
-			expect(pkg.scripts.version).toBe(
-				'node scripts/update-demo-versions.js && git add demo/esm.html demo/unpkg.html',
+				fixtureSigningSetting(
+					developerConfig,
+					directory,
+					ordinaryEnvironment,
+				),
+			).toBe('true');
+			const environment = fixtureGitEnvironment(
+				{
+					...ordinaryEnvironment,
+					GIT_DIR: join(decoy, '.git'),
+					GIT_WORK_TREE: decoy,
+					GIT_INDEX_FILE: sentinel,
+					GIT_CONFIG_GLOBAL: developerConfig,
+					GIT_CONFIG_SYSTEM: developerConfig,
+					GIT_CONFIG_COUNT: '2',
+					GIT_CONFIG_KEY_0: 'commit.gpgSign',
+					GIT_CONFIG_VALUE_0: 'true',
+					GIT_CONFIG_KEY_1: 'gpg.program',
+					GIT_CONFIG_VALUE_1: 'unavailable-release-fixture-gpg',
+					GIT_CONFIG_PARAMETERS: "'tag.gpgSign=true'",
+					GIT_FUTURE_FIXTURE: 'must not leak',
+					RELEASE_FIXTURE_ORDINARY: 'preserved',
+				},
+				emptyConfig,
 			);
-			expect(pkg.scripts.postversion).toBe('git push --follow-tags');
+			expect(
+				execFileSync('git', ['rev-parse', '--show-toplevel'], {
+					cwd: directory,
+					env: environment,
+					encoding: 'utf8',
+				}).trim(),
+			).toBe(directory);
+			const child = JSON.parse(
+				execFileSync(
+					process.execPath,
+					[
+						'-p',
+						'JSON.stringify({git: Object.keys(process.env).filter(key => key.startsWith("GIT_")).sort(), path: process.env.PATH, ordinary: process.env.RELEASE_FIXTURE_ORDINARY})',
+					],
+					{ cwd: directory, env: environment, encoding: 'utf8' },
+				),
+			);
+			expect(child).toEqual({
+				git: ['GIT_CONFIG_GLOBAL', 'GIT_CONFIG_NOSYSTEM'],
+				path: process.env.PATH,
+				ordinary: 'preserved',
+			});
+			writeFileSync(join(directory, 'tracked.txt'), 'fixture only\n');
+			execFileSync('git', ['add', 'tracked.txt'], {
+				cwd: directory,
+				env: environment,
+			});
+			expect(
+				execFileSync('git', ['diff', '--cached', '--name-only'], {
+					cwd: directory,
+					env: environment,
+					encoding: 'utf8',
+				}),
+			).toBe('tracked.txt\n');
+			expect(readFileSync(sentinel, 'utf8')).toBe(
+				'synthetic index sentinel\n',
+			);
 		} finally {
-			rmSync(directory, { recursive: true, force: true });
+			rmSync(fixtureRoot, { recursive: true, force: true });
 		}
 	});
+
+	it.each([
+		{ starting: '8.7.6', next: '9.8.7' },
+		{ starting: '9.8.7-beta.1+build.1', next: '9.8.7-beta.2' },
+	])(
+		'updates authored pins, generated demos, and release hooks from $starting to $next despite inherited signing settings',
+		({ starting, next }) => {
+			const fixtureRoot = join(
+				cwd(),
+				'.workspace',
+				`theme-version-${process.pid}`,
+			);
+			const directory = join(fixtureRoot, 'checkout');
+			const remote = join(fixtureRoot, 'remote.git');
+			try {
+				mkdirSync(directory, { recursive: true });
+				const developerConfig = join(
+					fixtureRoot,
+					'developer.gitconfig',
+				);
+				writeFileSync(
+					developerConfig,
+					'[commit]\n\tgpgSign = true\n[tag]\n\tgpgSign = true\n[user]\n\tsigningKey = release-fixture-test-key\n[gpg]\n\tprogram = unavailable-release-fixture-gpg\n',
+				);
+				const inheritedEnvironment = {
+					...process.env,
+					GIT_CONFIG_GLOBAL: developerConfig,
+				};
+				expect(
+					fixtureSigningSetting(
+						developerConfig,
+						directory,
+						inheritedEnvironment,
+					),
+				).toBe('true');
+				const emptyConfig = join(fixtureRoot, 'empty.gitconfig');
+				writeFileSync(emptyConfig, '');
+				const environment = fixtureGitEnvironment(
+					inheritedEnvironment,
+					emptyConfig,
+				);
+				const home = join(fixtureRoot, 'npm-home');
+				const developerNpmConfig = join(home, '.npmrc');
+				const developerGlobalNpmConfig = join(
+					fixtureRoot,
+					'developer-global.npmrc',
+				);
+				mkdirSync(home, { recursive: true });
+				writeFileSync(
+					developerNpmConfig,
+					'ignore-scripts=true\ngit-tag-version=false\n',
+				);
+				writeFileSync(
+					developerGlobalNpmConfig,
+					'ignore-scripts=true\ngit-tag-version=false\n',
+				);
+				const npmInheritedEnvironment = {
+					...environment,
+					HOME: home,
+					npm_config_ignore_scripts: 'true',
+					NPM_CONFIG_GIT_TAG_VERSION: 'false',
+					npm_config_userconfig: developerNpmConfig,
+					NPM_CONFIG_GLOBALCONFIG: developerGlobalNpmConfig,
+				};
+				const userNpmConfig = join(fixtureRoot, 'empty-user.npmrc');
+				const globalNpmConfig = join(fixtureRoot, 'empty-global.npmrc');
+				writeFileSync(userNpmConfig, '');
+				writeFileSync(globalNpmConfig, '');
+				const npmEnvironment = fixtureNpmEnvironment(
+					npmInheritedEnvironment,
+					userNpmConfig,
+					globalNpmConfig,
+				);
+				const run = (command, args, options) =>
+					execFileSync(command, args, {
+						env: command === 'npm' ? npmEnvironment : environment,
+						...options,
+					});
+				for (const file of [
+					'scripts',
+					'examples',
+					'demo',
+					'.prettierrc',
+					'index.js',
+					'define.js',
+					'theme-switcher.js',
+					'custom-elements.json',
+					'test',
+					'vitest.config.js',
+					'.github',
+					'.gitignore',
+				])
+					cpSync(new URL(file, root), join(directory, file), {
+						recursive: true,
+					});
+				writeFileSync(
+					join(directory, 'package.json'),
+					JSON.stringify({
+						...pkg,
+						version: starting,
+					}),
+				);
+				for (const provider of ['esm', 'unpkg']) {
+					const path = join(
+						directory,
+						'examples',
+						provider,
+						'snippet.html',
+					);
+					writeFileSync(
+						path,
+						readFileSync(path, 'utf8').replaceAll(
+							`${pkg.name}@${pkg.version}/`,
+							`${pkg.name}@${starting}/`,
+						),
+					);
+				}
+				writeFileSync(
+					join(directory, 'demo/early.html'),
+					'<!-- Previous generated child output -->',
+				);
+				run('git', ['init', '--quiet', '-b', 'main'], {
+					cwd: directory,
+				});
+				run('git', ['config', 'user.name', 'Release fixture'], {
+					cwd: directory,
+				});
+				run('git', ['config', 'user.email', 'release@example.test'], {
+					cwd: directory,
+				});
+				run('git', ['init', '--bare', '--quiet', remote]);
+				run('git', ['remote', 'add', 'origin', remote], {
+					cwd: directory,
+				});
+				run('git', ['add', '.'], { cwd: directory });
+				run('git', ['commit', '--quiet', '-m', 'Fixture baseline'], {
+					cwd: directory,
+				});
+				run('git', ['push', '--quiet', '-u', 'origin', 'main'], {
+					cwd: directory,
+				});
+				for (const [setting, expected] of [
+					['userconfig', userNpmConfig],
+					['globalconfig', globalNpmConfig],
+				])
+					expect(
+						run('npm', ['config', 'get', setting], {
+							cwd: directory,
+							encoding: 'utf8',
+						}).trim(),
+					).toBe(expected);
+				run('npm', ['version', next], {
+					cwd: directory,
+					stdio: 'pipe',
+				});
+				for (const file of ['esm.html', 'unpkg.html']) {
+					const demo = readFileSync(
+						join(directory, 'demo', file),
+						'utf8',
+					);
+					expect(demo).toContain(`${pkg.name}@${next}/`);
+				}
+				for (const provider of ['esm', 'unpkg']) {
+					const authored = readFileSync(
+						join(directory, 'examples', provider, 'snippet.html'),
+						'utf8',
+					);
+					expect(authored).toContain(`${pkg.name}@${next}/`);
+					expect(authored).not.toContain(`${pkg.name}@${starting}/`);
+				}
+				expect(
+					readFileSync(join(directory, 'demo/unpkg.html'), 'utf8'),
+				).toContain('@aarongustafson/form-multi-switch@1.0.0/index.js');
+				const staged = run(
+					'git',
+					['show', '--pretty=format:', '--name-only', 'HEAD'],
+					{
+						cwd: directory,
+						encoding: 'utf8',
+					},
+				);
+				for (const file of [
+					'demo/esm.html',
+					'demo/unpkg.html',
+					'examples/catalog.json',
+					'examples/esm/snippet.html',
+					'examples/unpkg/snippet.html',
+					'demo/early.html',
+				])
+					expect(staged.split('\n')).toContain(file);
+				expect(
+					JSON.parse(
+						readFileSync(
+							join(directory, 'examples/catalog.json'),
+							'utf8',
+						),
+					).component.version,
+				).toBe(next);
+				run(
+					'npm',
+					[
+						'run',
+						'test:run',
+						'--',
+						'test/example-catalog.test.js',
+						'--reporter=dot',
+					],
+					{ cwd: directory, stdio: 'pipe' },
+				);
+				expect(
+					run('git', ['status', '--porcelain'], {
+						cwd: directory,
+						encoding: 'utf8',
+					}),
+				).toBe('');
+				expect(
+					run(
+						'git',
+						['ls-remote', '--tags', 'origin', `refs/tags/v${next}`],
+						{ cwd: directory, encoding: 'utf8' },
+					),
+				).toContain(`refs/tags/v${next}`);
+				expect(
+					run(
+						'git',
+						['--git-dir', remote, 'rev-parse', 'refs/heads/main'],
+						{
+							encoding: 'utf8',
+						},
+					).trim(),
+				).toBe(
+					run('git', ['rev-parse', 'HEAD'], {
+						cwd: directory,
+						encoding: 'utf8',
+					}).trim(),
+				);
+				expect(pkg.scripts.postversion).toBe('git push --follow-tags');
+			} finally {
+				rmSync(fixtureRoot, { recursive: true, force: true });
+			}
+		},
+		20000,
+	);
 
 	const restorationScripts = [
 		...readFileSync(new URL('README.md', root), 'utf8').matchAll(
@@ -391,15 +730,15 @@ describe('package contracts', () => {
 		expect(button.disabled).toBe(true);
 		const reload = vi.spyOn(frame, 'src', 'set');
 		const source = frame.src;
-		const code = readFileSync(
-			new URL('demo/demo.js', root),
-			'utf8',
-		).replace(/^import ['"]\.\.\/define\.js['"];\s*/, '');
-		await runInNewContext(`(async () => {${code}})()`, {
-			document: template.content,
-			console,
-			FormData,
-		});
+		const { mountFrame } =
+			await import('../examples/cookie-persistence/behavior.js');
+		const { mountDiagnostics, mountExample } =
+			await import('../examples/generated-control/behavior.js');
+		const cleanFrame = mountFrame(frame.parentElement);
+		const cleanExample = mountExample(
+			template.content.querySelector('#default').closest('.demo'),
+		);
+		const cleanDiagnostics = mountDiagnostics(template.content);
 		expect(button.disabled).toBe(false);
 		const first = template.content.querySelector('#default');
 		first.dispatchEvent(
@@ -421,8 +760,9 @@ describe('package contracts', () => {
 				'Enhancement failed (storage): Blocked',
 			],
 		]) {
-			template.content.dispatchEvent(
+			first.dispatchEvent(
 				new CustomEvent(type, {
+					bubbles: true,
 					detail: { phase: 'storage', error: new Error('Blocked') },
 				}),
 			);
@@ -432,6 +772,9 @@ describe('package contracts', () => {
 		}
 		button.click();
 		expect(reload).toHaveBeenCalledExactlyOnceWith(source);
+		cleanFrame();
+		cleanExample();
+		cleanDiagnostics();
 		reload.mockRestore();
 	});
 

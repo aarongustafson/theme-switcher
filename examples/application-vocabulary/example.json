@@ -1,0 +1,12 @@
+{
+	"id": "application-vocabulary",
+	"title": "Use your application’s vocabulary",
+	"lang": "en",
+	"dir": "ltr",
+	"description": "description.html",
+	"labels": { "code": "Application vocabulary code", "live": "Live example" },
+	"live": { "html": "live.html" },
+	"sources": [{ "file": "snippet.html", "language": "html" }],
+	"storybook": false,
+	"storybookReason": "Changes document-level theme state or embeds an independent document; inline Storybook mounting is not supported."
+}

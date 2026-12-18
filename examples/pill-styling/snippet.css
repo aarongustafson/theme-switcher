@@ -1,0 +1,9 @@
+.pill {
+	--multi-switch-radius: 999px;
+	--multi-switch-border: #173f63;
+	--multi-switch-background: #eef4ff;
+	--multi-switch-color: #173f63;
+	--multi-switch-selected-background: #173f63;
+	--multi-switch-selected-color: #fff;
+	--multi-switch-focus-color: #173f63;
+}

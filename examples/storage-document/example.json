@@ -1,0 +1,36 @@
+{
+	"id": "storage-document",
+	"title": "Unavailable storage example",
+	"lang": "en",
+	"dir": "ltr",
+	"description": "description.html",
+	"labels": {
+		"code": "Unavailable storage example code",
+		"live": "Independent example"
+	},
+	"live": {
+		"context": "document",
+		"html": "live.html",
+		"styles": ["document.css"],
+		"head": "head.html",
+		"registration": "registration.html",
+		"output": "demo/storage.html",
+		"behavior": {
+			"file": "behavior.js",
+			"export": "mountStorage"
+		}
+	},
+	"frame": {
+		"title": "Unavailable storage example",
+		"openLabel": "Open unavailable storage example",
+		"height": 400
+	},
+	"sources": [
+		{
+			"file": "live.html",
+			"language": "html"
+		}
+	],
+	"storybook": false,
+	"storybookReason": "Requires an isolated document; the inline Storybook adapter does not support document contexts."
+}

@@ -1,0 +1,15 @@
+{
+	"id": "extra-themes",
+	"title": "Add a reading palette",
+	"lang": "en",
+	"dir": "ltr",
+	"description": "description.html",
+	"labels": { "code": "Extra reading palette code", "live": "Live example" },
+	"live": { "html": "live.html" },
+	"sources": [
+		{ "file": "snippet.html", "language": "html" },
+		{ "file": "snippet.css", "language": "css" }
+	],
+	"storybook": false,
+	"storybookReason": "Changes document-level theme state or embeds an independent document; inline Storybook mounting is not supported."
+}
