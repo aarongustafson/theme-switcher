@@ -21,6 +21,30 @@ const manifest = JSON.parse(
 );
 const pkg = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'));
 
+function fixtureGitEnvironment(inherited, globalConfig) {
+	return {
+		...Object.fromEntries(
+			Object.entries(inherited).filter(
+				([key]) => !key.startsWith('GIT_'),
+			),
+		),
+		GIT_CONFIG_NOSYSTEM: '1',
+		GIT_CONFIG_GLOBAL: globalConfig,
+	};
+}
+
+function fixtureSigningSetting(file, directory, inherited) {
+	return execFileSync(
+		'git',
+		['config', '--file', file, '--get', 'commit.gpgSign'],
+		{
+			cwd: directory,
+			env: fixtureGitEnvironment(inherited, file),
+			encoding: 'utf8',
+		},
+	).trim();
+}
+
 describe('package contracts', () => {
 	it('trims block-edge margins inside demo sections', () => {
 		expect(
@@ -69,6 +93,112 @@ describe('package contracts', () => {
 		);
 	});
 
+	it('isolates fixture children from inherited Git redirection and config injection', () => {
+		const fixtureRoot = join(
+			cwd(),
+			'.workspace',
+			`theme-git-env-${process.pid}`,
+		);
+		const directory = join(fixtureRoot, 'checkout');
+		const decoy = join(fixtureRoot, 'decoy');
+		const emptyConfig = join(fixtureRoot, 'empty.gitconfig');
+		const developerConfig = join(fixtureRoot, 'developer.gitconfig');
+		const sentinel = join(decoy, 'index.sentinel');
+		try {
+			mkdirSync(directory, { recursive: true });
+			mkdirSync(decoy, { recursive: true });
+			writeFileSync(emptyConfig, '');
+			writeFileSync(developerConfig, '[commit]\n\tgpgSign = true\n');
+			writeFileSync(sentinel, 'synthetic index sentinel\n');
+			// Bootstrap decoys independently of the environment helper under test.
+			const ordinaryEnvironment = Object.fromEntries(
+				Object.entries(process.env).filter(
+					([key]) => !key.startsWith('GIT_'),
+				),
+			);
+			const bootstrap = {
+				...ordinaryEnvironment,
+				GIT_CONFIG_NOSYSTEM: '1',
+				GIT_CONFIG_GLOBAL: emptyConfig,
+			};
+			for (const cwd of [directory, decoy]) {
+				execFileSync('git', ['init', '--quiet'], {
+					cwd,
+					env: bootstrap,
+				});
+				execFileSync('git', ['config', 'commit.gpgSign', 'false'], {
+					cwd,
+					env: bootstrap,
+				});
+			}
+			expect(
+				fixtureSigningSetting(
+					developerConfig,
+					directory,
+					ordinaryEnvironment,
+				),
+			).toBe('true');
+			const environment = fixtureGitEnvironment(
+				{
+					...ordinaryEnvironment,
+					GIT_DIR: join(decoy, '.git'),
+					GIT_WORK_TREE: decoy,
+					GIT_INDEX_FILE: sentinel,
+					GIT_CONFIG_GLOBAL: developerConfig,
+					GIT_CONFIG_SYSTEM: developerConfig,
+					GIT_CONFIG_COUNT: '2',
+					GIT_CONFIG_KEY_0: 'commit.gpgSign',
+					GIT_CONFIG_VALUE_0: 'true',
+					GIT_CONFIG_KEY_1: 'gpg.program',
+					GIT_CONFIG_VALUE_1: 'unavailable-release-fixture-gpg',
+					GIT_CONFIG_PARAMETERS: "'tag.gpgSign=true'",
+					GIT_FUTURE_FIXTURE: 'must not leak',
+					RELEASE_FIXTURE_ORDINARY: 'preserved',
+				},
+				emptyConfig,
+			);
+			expect(
+				execFileSync('git', ['rev-parse', '--show-toplevel'], {
+					cwd: directory,
+					env: environment,
+					encoding: 'utf8',
+				}).trim(),
+			).toBe(directory);
+			const child = JSON.parse(
+				execFileSync(
+					process.execPath,
+					[
+						'-p',
+						'JSON.stringify({git: Object.keys(process.env).filter(key => key.startsWith("GIT_")).sort(), path: process.env.PATH, ordinary: process.env.RELEASE_FIXTURE_ORDINARY})',
+					],
+					{ cwd: directory, env: environment, encoding: 'utf8' },
+				),
+			);
+			expect(child).toEqual({
+				git: ['GIT_CONFIG_GLOBAL', 'GIT_CONFIG_NOSYSTEM'],
+				path: process.env.PATH,
+				ordinary: 'preserved',
+			});
+			writeFileSync(join(directory, 'tracked.txt'), 'fixture only\n');
+			execFileSync('git', ['add', 'tracked.txt'], {
+				cwd: directory,
+				env: environment,
+			});
+			expect(
+				execFileSync('git', ['diff', '--cached', '--name-only'], {
+					cwd: directory,
+					env: environment,
+					encoding: 'utf8',
+				}),
+			).toBe('tracked.txt\n');
+			expect(readFileSync(sentinel, 'utf8')).toBe(
+				'synthetic index sentinel\n',
+			);
+		} finally {
+			rmSync(fixtureRoot, { recursive: true, force: true });
+		}
+	});
+
 	it.each([
 		{ starting: '8.7.6', next: '9.8.7' },
 		{ starting: '9.8.7-beta.1+build.1', next: '9.8.7-beta.2' },
@@ -97,19 +227,18 @@ describe('package contracts', () => {
 					GIT_CONFIG_GLOBAL: developerConfig,
 				};
 				expect(
-					execFileSync('git', ['config', '--get', 'commit.gpgSign'], {
-						cwd: directory,
-						env: inheritedEnvironment,
-						encoding: 'utf8',
-					}).trim(),
+					fixtureSigningSetting(
+						developerConfig,
+						directory,
+						inheritedEnvironment,
+					),
 				).toBe('true');
 				const emptyConfig = join(fixtureRoot, 'empty.gitconfig');
 				writeFileSync(emptyConfig, '');
-				const environment = {
-					...inheritedEnvironment,
-					GIT_CONFIG_NOSYSTEM: '1',
-					GIT_CONFIG_GLOBAL: emptyConfig,
-				};
+				const environment = fixtureGitEnvironment(
+					inheritedEnvironment,
+					emptyConfig,
+				);
 				const run = (command, args, options) =>
 					execFileSync(command, args, {
 						env: environment,
