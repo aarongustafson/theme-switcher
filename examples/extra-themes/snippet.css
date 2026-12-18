@@ -3,3 +3,8 @@
 	--page-background: #f6ecd6;
 	--page-color: #493921;
 }
+
+body {
+	background: var(--page-background, Canvas);
+	color: var(--page-color, CanvasText);
+}

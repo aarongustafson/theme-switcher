@@ -147,6 +147,30 @@ describe('authored example contracts', () => {
 			expect(lines).toContain(`- '${file}'`);
 	});
 
+	it('shows the authored early-restoration head script before its body without demo stylesheet URLs', async () => {
+		const outputs = await buildExamples({ write: false });
+		const example = JSON.parse(
+			outputs.get('examples/catalog.json'),
+		).examples.find(({ id }) => id === 'early-document');
+		const head = await readFile(
+			resolve(cwd(), 'examples/early-document/head.html'),
+			'utf8',
+		);
+		const script = head.slice(
+			0,
+			head.indexOf('</script>') + '</script>'.length,
+		);
+		const normalize = (value) => value.replace(/\s+/g, ' ').trim();
+		expect(normalize(example.sources[0].code)).toBe(normalize(script));
+		expect(example.sources[1].code).toContain('<theme-switcher');
+		expect(example.sources[1].code).toContain(
+			'storage-key="theme-switcher-early-demo"',
+		);
+		expect(
+			example.sources.map(({ code }) => code).join('\n'),
+		).not.toContain('./demo-shell.css');
+	});
+
 	it('keeps the copyable prepaint source independent of unstaged demo styles', async () => {
 		const source = await readFile(
 			resolve(cwd(), 'examples/prepaint-restoration/snippet.html'),

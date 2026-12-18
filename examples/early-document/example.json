@@ -23,6 +23,12 @@
 	},
 	"sources": [
 		{
+			"file": "head.html",
+			"language": "html",
+			"include": ["L1-L12"],
+			"highlight": ["L1-L12"]
+		},
+		{
 			"file": "live.html",
 			"language": "html"
 		}

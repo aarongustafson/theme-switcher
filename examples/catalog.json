@@ -120,8 +120,8 @@
 				{
 					"file": "snippet.css",
 					"language": "css",
-					"code": ":root[data-theme='sepia'] {\n  color-scheme: light;\n  --page-background: #f6ecd6;\n  --page-color: #493921;\n}",
-					"marked": "<mark>:root[data-theme='sepia'] {\n  color-scheme: light;\n  --page-background: #f6ecd6;\n  --page-color: #493921;\n}</mark>"
+					"code": ":root[data-theme='sepia'] {\n  color-scheme: light;\n  --page-background: #f6ecd6;\n  --page-color: #493921;\n}\n\nbody {\n  background: var(--page-background, Canvas);\n  color: var(--page-color, CanvasText);\n}",
+					"marked": "<mark>:root[data-theme='sepia'] {\n  color-scheme: light;\n  --page-background: #f6ecd6;\n  --page-color: #493921;\n}\n\nbody {\n  background: var(--page-background, Canvas);\n  color: var(--page-color, CanvasText);\n}</mark>"
 				}
 			],
 			"storybook": false,
@@ -425,6 +425,12 @@
 				"height": 400
 			},
 			"sources": [
+				{
+					"file": "head.html",
+					"language": "html",
+					"code": "<script>\n  let theme;\n  try {\n    theme = localStorage.getItem('theme-switcher-early-demo');\n  } catch (error) {\n    console.warn('Theme storage unavailable.', error);\n  }\n  document.documentElement.setAttribute(\n    'data-theme',\n    ['system', 'light', 'dark'].includes(theme) ? theme : 'system',\n  );\n</script>",
+					"marked": "<mark>&lt;script&gt;</mark>\n<mark>  let theme;</mark>\n<mark>  try {</mark>\n<mark>    theme = localStorage.getItem('theme-switcher-early-demo');</mark>\n<mark>  } catch (error) {</mark>\n<mark>    console.warn('Theme storage unavailable.', error);</mark>\n<mark>  }</mark>\n<mark>  document.documentElement.setAttribute(</mark>\n<mark>    'data-theme',</mark>\n<mark>    ['system', 'light', 'dark'].includes(theme) ? theme : 'system',</mark>\n<mark>  );</mark>\n<mark>&lt;/script&gt;</mark>"
+				},
 				{
 					"file": "live.html",
 					"language": "html",

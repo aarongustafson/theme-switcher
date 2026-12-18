@@ -45,6 +45,18 @@ function fixtureSigningSetting(file, directory, inherited) {
 	).trim();
 }
 
+function fixtureNpmEnvironment(inherited, userConfig, globalConfig) {
+	return {
+		...Object.fromEntries(
+			Object.entries(inherited).filter(
+				([key]) => !/^npm_config_/i.test(key),
+			),
+		),
+		npm_config_userconfig: userConfig,
+		npm_config_globalconfig: globalConfig,
+	};
+}
+
 describe('package contracts', () => {
 	it('trims block-edge margins inside demo sections', () => {
 		expect(
@@ -239,9 +251,41 @@ describe('package contracts', () => {
 					inheritedEnvironment,
 					emptyConfig,
 				);
+				const home = join(fixtureRoot, 'npm-home');
+				const developerNpmConfig = join(home, '.npmrc');
+				const developerGlobalNpmConfig = join(
+					fixtureRoot,
+					'developer-global.npmrc',
+				);
+				mkdirSync(home, { recursive: true });
+				writeFileSync(
+					developerNpmConfig,
+					'ignore-scripts=true\ngit-tag-version=false\n',
+				);
+				writeFileSync(
+					developerGlobalNpmConfig,
+					'ignore-scripts=true\ngit-tag-version=false\n',
+				);
+				const npmInheritedEnvironment = {
+					...environment,
+					HOME: home,
+					npm_config_ignore_scripts: 'true',
+					NPM_CONFIG_GIT_TAG_VERSION: 'false',
+					npm_config_userconfig: developerNpmConfig,
+					NPM_CONFIG_GLOBALCONFIG: developerGlobalNpmConfig,
+				};
+				const userNpmConfig = join(fixtureRoot, 'empty-user.npmrc');
+				const globalNpmConfig = join(fixtureRoot, 'empty-global.npmrc');
+				writeFileSync(userNpmConfig, '');
+				writeFileSync(globalNpmConfig, '');
+				const npmEnvironment = fixtureNpmEnvironment(
+					npmInheritedEnvironment,
+					userNpmConfig,
+					globalNpmConfig,
+				);
 				const run = (command, args, options) =>
 					execFileSync(command, args, {
-						env: environment,
+						env: command === 'npm' ? npmEnvironment : environment,
 						...options,
 					});
 				for (const file of [
@@ -307,6 +351,16 @@ describe('package contracts', () => {
 				run('git', ['push', '--quiet', '-u', 'origin', 'main'], {
 					cwd: directory,
 				});
+				for (const [setting, expected] of [
+					['userconfig', userNpmConfig],
+					['globalconfig', globalNpmConfig],
+				])
+					expect(
+						run('npm', ['config', 'get', setting], {
+							cwd: directory,
+							encoding: 'utf8',
+						}).trim(),
+					).toBe(expected);
 				run('npm', ['version', next], {
 					cwd: directory,
 					stdio: 'pipe',

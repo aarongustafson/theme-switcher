@@ -149,7 +149,20 @@
 								tabindex="0"
 								aria-label="Early theme restoration code"
 								data-language="html"
-							><code>&lt;section id=&quot;early-saved-appearance&quot; class=&quot;embedded-example&quot;&gt;
+							><code><mark>&lt;script&gt;</mark>
+<mark>  let theme;</mark>
+<mark>  try {</mark>
+<mark>    theme = localStorage.getItem('theme-switcher-early-demo');</mark>
+<mark>  } catch (error) {</mark>
+<mark>    console.warn('Theme storage unavailable.', error);</mark>
+<mark>  }</mark>
+<mark>  document.documentElement.setAttribute(</mark>
+<mark>    'data-theme',</mark>
+<mark>    ['system', 'light', 'dark'].includes(theme) ? theme : 'system',</mark>
+<mark>  );</mark>
+<mark>&lt;/script&gt;</mark>
+
+&lt;section id=&quot;early-saved-appearance&quot; class=&quot;embedded-example&quot;&gt;
   &lt;h2&gt;Restore the saved appearance before styles load&lt;/h2&gt;
   <mark>&lt;theme-switcher
     storage-key=&quot;theme-switcher-early-demo&quot;

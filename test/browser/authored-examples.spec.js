@@ -30,6 +30,40 @@ async function serveStaged(page, options) {
 	});
 }
 
+test('copied Sepia CSS paints the page and restores native colors for other themes', async ({
+	page,
+}) => {
+	await page.setContent(
+		'<!doctype html><html><head><style>body{background:Canvas;color:CanvasText}</style></head><body><p>Reading palette</p></body></html>',
+	);
+	const native = await page.locator('body').evaluate((element) => {
+		const style = getComputedStyle(element);
+		return { background: style.backgroundColor, color: style.color };
+	});
+	await page.addStyleTag({
+		content: await readFile(
+			new URL('../../examples/extra-themes/snippet.css', import.meta.url),
+			'utf8',
+		),
+	});
+	await page.locator('html').evaluate((element) => {
+		element.dataset.theme = 'sepia';
+	});
+	await expect(page.locator('body')).toHaveCSS(
+		'background-color',
+		'rgb(246, 236, 214)',
+	);
+	await expect(page.locator('body')).toHaveCSS('color', 'rgb(73, 57, 33)');
+	await page.locator('html').evaluate((element) => {
+		element.dataset.theme = 'light';
+	});
+	await expect(page.locator('body')).toHaveCSS(
+		'background-color',
+		native.background,
+	);
+	await expect(page.locator('body')).toHaveCSS('color', native.color);
+});
+
 test('staged closure preserves keyboard, synchronization, reset, frames, and refresh', async ({
 	page,
 }) => {
