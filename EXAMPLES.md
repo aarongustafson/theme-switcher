@@ -20,9 +20,12 @@ queries and listeners inside that root. Author labels and message templates in
 HTML, not in the modules, so translations can replace them without changing
 behavior. Catalog source, `head`, and behavior strings are inspection data:
 never evaluate them as source or inject document head content into a parent.
-The walkthrough entry mounts its status and diagnostic listeners before
-importing the component, so saved preferences and startup errors are reported
-even when the behavior module loads slowly.
+The walkthrough entry mounts the first example’s scoped status listener and
+a document-level diagnostic listener before importing the component. Saved
+preferences and startup errors are reported even when the behavior module loads
+slowly. The diagnostic output stays outside Code/Live tabs so errors from any
+picker on the page remain visible when Code is selected. Cleanup removes both
+listeners.
 
 To reuse the walkthrough wiring, download
 [`walkthrough.js`](examples/assets/walkthrough.js) to

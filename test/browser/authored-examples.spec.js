@@ -2,8 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 import { serveDemo } from './theme-demo-fixture.js';
 
-async function serveStaged(page) {
-	await serveDemo(page);
+async function serveStaged(page, options) {
+	await serveDemo(page, options);
 	await page.route('http://code-demo.test/**', async (route) => {
 		const path = new URL(route.request().url()).pathname;
 		if (path.split('/').some((part) => part.startsWith('.')))
@@ -177,6 +177,61 @@ test('staged README tables scroll by keyboard at 320px', async ({ page }) => {
 	await expect
 		.poll(() => scroller.evaluate((element) => element.scrollLeft))
 		.toBeGreaterThan(0);
+});
+
+test('walkthrough reports sibling failures once outside the selected Code tabs', async ({
+	page,
+}) => {
+	await serveStaged(page, { tabs: true });
+	await page.goto('http://code-demo.test/demo/index.html');
+	const first = page.locator('#default');
+	const sibling = page.locator('#native');
+	await expect(sibling).toHaveAttribute('data-multi-switch-state', 'ready');
+	const pair = page.locator('.code-demo-pair').filter({ has: first });
+	const code = pair.getByRole('tab', { name: 'Code', exact: true });
+	await code.click();
+	await expect(code).toHaveAttribute('aria-selected', 'true');
+	await expect(first).toBeHidden();
+	const diagnostic = page.locator('#demo-errors');
+	await diagnostic.evaluate((element) => {
+		element.diagnosticUpdates = 0;
+		element.diagnosticObserver = new MutationObserver((records) => {
+			element.diagnosticUpdates += records.length;
+		});
+		element.diagnosticObserver.observe(element, { childList: true });
+	});
+	await sibling.evaluate((element) =>
+		element.setAttribute('storage', 'unsupported'),
+	);
+	await expect(diagnostic).toHaveText(
+		'Theme diagnostic (configuration): storage must be local or none.',
+	);
+	await expect(diagnostic).toBeVisible();
+	await expect(diagnostic).toHaveAttribute('aria-live', 'polite');
+	expect(
+		await diagnostic.evaluate((element) => ({
+			updates: element.diagnosticUpdates,
+			insideTabs: Boolean(element.closest('tabbed-interface')),
+		})),
+	).toEqual({ updates: 1, insideTabs: false });
+	await first.evaluate((element) =>
+		element.dispatchEvent(
+			new CustomEvent('form-multi-switch:error', {
+				bubbles: true,
+				detail: {
+					phase: 'test',
+					error: new Error('First picker failed'),
+				},
+			}),
+		),
+	);
+	await expect(diagnostic).toHaveText(
+		'Enhancement failed (test): First picker failed',
+	);
+	expect(
+		await diagnostic.evaluate((element) => element.diagnosticUpdates),
+	).toBe(2);
+	await expect(code).toBeFocused();
 });
 
 for (const state of ['saved', 'blocked']) {

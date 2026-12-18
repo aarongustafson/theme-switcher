@@ -73,7 +73,7 @@ describe('package contracts', () => {
 		{ starting: '8.7.6', next: '9.8.7' },
 		{ starting: '9.8.7-beta.1+build.1', next: '9.8.7-beta.2' },
 	])(
-		'updates authored pins, generated demos, and release hooks from $starting to $next',
+		'updates authored pins, generated demos, and release hooks from $starting to $next despite inherited signing settings',
 		({ starting, next }) => {
 			const fixtureRoot = join(
 				cwd(),
@@ -84,6 +84,37 @@ describe('package contracts', () => {
 			const remote = join(fixtureRoot, 'remote.git');
 			try {
 				mkdirSync(directory, { recursive: true });
+				const developerConfig = join(
+					fixtureRoot,
+					'developer.gitconfig',
+				);
+				writeFileSync(
+					developerConfig,
+					'[commit]\n\tgpgSign = true\n[tag]\n\tgpgSign = true\n[user]\n\tsigningKey = release-fixture-test-key\n[gpg]\n\tprogram = unavailable-release-fixture-gpg\n',
+				);
+				const inheritedEnvironment = {
+					...process.env,
+					GIT_CONFIG_GLOBAL: developerConfig,
+				};
+				expect(
+					execFileSync('git', ['config', '--get', 'commit.gpgSign'], {
+						cwd: directory,
+						env: inheritedEnvironment,
+						encoding: 'utf8',
+					}).trim(),
+				).toBe('true');
+				const emptyConfig = join(fixtureRoot, 'empty.gitconfig');
+				writeFileSync(emptyConfig, '');
+				const environment = {
+					...inheritedEnvironment,
+					GIT_CONFIG_NOSYSTEM: '1',
+					GIT_CONFIG_GLOBAL: emptyConfig,
+				};
+				const run = (command, args, options) =>
+					execFileSync(command, args, {
+						env: environment,
+						...options,
+					});
 				for (const file of [
 					'scripts',
 					'examples',
@@ -127,39 +158,27 @@ describe('package contracts', () => {
 					join(directory, 'demo/early.html'),
 					'<!-- Previous generated child output -->',
 				);
-				execFileSync('git', ['init', '--quiet', '-b', 'main'], {
+				run('git', ['init', '--quiet', '-b', 'main'], {
 					cwd: directory,
 				});
-				execFileSync(
-					'git',
-					['config', 'user.name', 'Release fixture'],
-					{
-						cwd: directory,
-					},
-				);
-				execFileSync(
-					'git',
-					['config', 'user.email', 'release@example.test'],
-					{ cwd: directory },
-				);
-				execFileSync('git', ['init', '--bare', '--quiet', remote]);
-				execFileSync('git', ['remote', 'add', 'origin', remote], {
+				run('git', ['config', 'user.name', 'Release fixture'], {
 					cwd: directory,
 				});
-				execFileSync('git', ['add', '.'], { cwd: directory });
-				execFileSync(
-					'git',
-					['commit', '--quiet', '-m', 'Fixture baseline'],
-					{ cwd: directory },
-				);
-				execFileSync(
-					'git',
-					['push', '--quiet', '-u', 'origin', 'main'],
-					{
-						cwd: directory,
-					},
-				);
-				execFileSync('npm', ['version', next], {
+				run('git', ['config', 'user.email', 'release@example.test'], {
+					cwd: directory,
+				});
+				run('git', ['init', '--bare', '--quiet', remote]);
+				run('git', ['remote', 'add', 'origin', remote], {
+					cwd: directory,
+				});
+				run('git', ['add', '.'], { cwd: directory });
+				run('git', ['commit', '--quiet', '-m', 'Fixture baseline'], {
+					cwd: directory,
+				});
+				run('git', ['push', '--quiet', '-u', 'origin', 'main'], {
+					cwd: directory,
+				});
+				run('npm', ['version', next], {
 					cwd: directory,
 					stdio: 'pipe',
 				});
@@ -181,7 +200,7 @@ describe('package contracts', () => {
 				expect(
 					readFileSync(join(directory, 'demo/unpkg.html'), 'utf8'),
 				).toContain('@aarongustafson/form-multi-switch@1.0.0/index.js');
-				const staged = execFileSync(
+				const staged = run(
 					'git',
 					['show', '--pretty=format:', '--name-only', 'HEAD'],
 					{
@@ -206,7 +225,7 @@ describe('package contracts', () => {
 						),
 					).component.version,
 				).toBe(next);
-				execFileSync(
+				run(
 					'npm',
 					[
 						'run',
@@ -218,20 +237,20 @@ describe('package contracts', () => {
 					{ cwd: directory, stdio: 'pipe' },
 				);
 				expect(
-					execFileSync('git', ['status', '--porcelain'], {
+					run('git', ['status', '--porcelain'], {
 						cwd: directory,
 						encoding: 'utf8',
 					}),
 				).toBe('');
 				expect(
-					execFileSync(
+					run(
 						'git',
 						['ls-remote', '--tags', 'origin', `refs/tags/v${next}`],
 						{ cwd: directory, encoding: 'utf8' },
 					),
 				).toContain(`refs/tags/v${next}`);
 				expect(
-					execFileSync(
+					run(
 						'git',
 						['--git-dir', remote, 'rev-parse', 'refs/heads/main'],
 						{
@@ -239,7 +258,7 @@ describe('package contracts', () => {
 						},
 					).trim(),
 				).toBe(
-					execFileSync('git', ['rev-parse', 'HEAD'], {
+					run('git', ['rev-parse', 'HEAD'], {
 						cwd: directory,
 						encoding: 'utf8',
 					}).trim(),
@@ -530,12 +549,13 @@ describe('package contracts', () => {
 		const source = frame.src;
 		const { mountFrame } =
 			await import('../examples/cookie-persistence/behavior.js');
-		const { mountExample } =
+		const { mountDiagnostics, mountExample } =
 			await import('../examples/generated-control/behavior.js');
 		const cleanFrame = mountFrame(frame.parentElement);
 		const cleanExample = mountExample(
 			template.content.querySelector('#default').closest('.demo'),
 		);
+		const cleanDiagnostics = mountDiagnostics(template.content);
 		expect(button.disabled).toBe(false);
 		const first = template.content.querySelector('#default');
 		first.dispatchEvent(
@@ -571,6 +591,7 @@ describe('package contracts', () => {
 		expect(reload).toHaveBeenCalledExactlyOnceWith(source);
 		cleanFrame();
 		cleanExample();
+		cleanDiagnostics();
 		reload.mockRestore();
 	});
 

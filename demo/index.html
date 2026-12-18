@@ -93,6 +93,13 @@
 				<code>theme-switcher-demo</code>. Framed examples have their own
 				page themes and storage settings.
 			</p>
+			<output
+				id="demo-errors"
+				data-theme-error
+				data-theme-message="Theme diagnostic ({phase}): {message}"
+				data-enhancement-message="Enhancement failed ({phase}): {message}"
+				aria-live="polite"
+			></output>
 			<p>
 				Use <kbd>Tab</kbd> to reach a group, arrow keys to move between
 				choices, and <kbd>Space</kbd> to select. Only System follows
@@ -160,13 +167,6 @@ body {
 									aria-live="polite"
 									>Waiting for the component.</output
 								>
-								<output
-									id="demo-errors"
-									data-theme-error
-									data-theme-message="Theme diagnostic ({phase}): {message}"
-									data-enhancement-message="Enhancement failed ({phase}): {message}"
-									aria-live="polite"
-								></output>
 								<p>
 									<small
 										>Reload to restore the saved

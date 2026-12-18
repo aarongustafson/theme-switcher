@@ -42,7 +42,7 @@
 			],
 			"storybook": false,
 			"storybookReason": "Changes document-level theme state or embeds an independent document; inline Storybook mounting is not supported.",
-			"html": "<theme-switcher id=\"default\" storage-key=\"theme-switcher-demo\"></theme-switcher>\n<output\n\tid=\"theme-status\"\n\tdata-theme-status\n\tdata-message=\"Preference: {value}. Resolved theme: {resolvedTheme}. Source: {source}.\"\n\taria-live=\"polite\"\n\t>Waiting for the component.</output\n>\n<output\n\tid=\"demo-errors\"\n\tdata-theme-error\n\tdata-theme-message=\"Theme diagnostic ({phase}): {message}\"\n\tdata-enhancement-message=\"Enhancement failed ({phase}): {message}\"\n\taria-live=\"polite\"\n></output>\n<p>\n\t<small>Reload to restore the saved choice.</small>\n</p>\n",
+			"html": "<theme-switcher id=\"default\" storage-key=\"theme-switcher-demo\"></theme-switcher>\n<output\n\tid=\"theme-status\"\n\tdata-theme-status\n\tdata-message=\"Preference: {value}. Resolved theme: {resolvedTheme}. Source: {source}.\"\n\taria-live=\"polite\"\n\t>Waiting for the component.</output\n>\n<p>\n\t<small>Reload to restore the saved choice.</small>\n</p>\n",
 			"styles": "",
 			"behavior": null,
 			"behaviorPath": null

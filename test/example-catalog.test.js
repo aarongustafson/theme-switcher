@@ -82,6 +82,42 @@ describe('authored example contracts', () => {
 		expect(button.disabled).toBe(true);
 	});
 
+	it('keeps translated walkthrough diagnostics document-scoped, literal, and removable', async () => {
+		const { mountDiagnostics } =
+			await import('../examples/generated-control/behavior.js');
+		const root = document.createElement('main');
+		root.innerHTML = `<output data-theme-error data-theme-message="Thème ({phase}) : {message}" data-enhancement-message="Contrôle ({phase}) : {message}"></output><theme-switcher></theme-switcher>`;
+		document.body.append(root);
+		let cleanup;
+		try {
+			cleanup = mountDiagnostics(document);
+			const control = root.querySelector('theme-switcher');
+			const output = root.querySelector('output');
+			const report = () =>
+				control.dispatchEvent(
+					new CustomEvent('theme-switcher:error', {
+						bubbles: true,
+						detail: {
+							phase: 'storage',
+							error: new Error('<img src=x onerror=alert(1)>'),
+						},
+					}),
+				);
+			report();
+			expect(output.textContent).toBe(
+				'Thème (storage) : <img src=x onerror=alert(1)>',
+			);
+			expect(output.querySelector('img')).toBeNull();
+			cleanup();
+			output.textContent = '';
+			report();
+			expect(output.textContent).toBe('');
+		} finally {
+			cleanup?.();
+			root.remove();
+		}
+	});
+
 	it('publishes the catalog without changing release identity or disabling publishing', async () => {
 		const pkg = JSON.parse(
 			await readFile(resolve(cwd(), 'package.json'), 'utf8'),
