@@ -1,13 +1,11 @@
 import {
 	readFileSync,
 	existsSync,
-	mkdtempSync,
 	mkdirSync,
-	copyFileSync,
+	cpSync,
 	writeFileSync,
 	rmSync,
 } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
@@ -72,30 +70,67 @@ describe('package contracts', () => {
 	});
 
 	it('updates and stages both versioned CDN demos without changing the base pin', () => {
-		const directory = mkdtempSync(join(tmpdir(), 'theme-version-test-'));
+		const fixtureRoot = join(
+			cwd(),
+			'.workspace',
+			`theme-version-${process.pid}`,
+		);
+		const directory = join(fixtureRoot, 'checkout');
+		const remote = join(fixtureRoot, 'remote.git');
 		try {
-			mkdirSync(join(directory, 'scripts'));
-			mkdirSync(join(directory, 'demo'));
+			mkdirSync(directory, { recursive: true });
+			for (const file of [
+				'scripts',
+				'examples',
+				'demo',
+				'.prettierrc',
+				'index.js',
+				'define.js',
+				'theme-switcher.js',
+				'custom-elements.json',
+			])
+				cpSync(new URL(file, root), join(directory, file), {
+					recursive: true,
+				});
 			writeFileSync(
 				join(directory, 'package.json'),
 				JSON.stringify({
-					type: 'module',
-					name: pkg.name,
-					version: '9.8.7',
+					...pkg,
+					version: '1.1.1',
 				}),
 			);
-			copyFileSync(
-				new URL('scripts/update-demo-versions.js', root),
-				join(directory, 'scripts/update-demo-versions.js'),
+			writeFileSync(
+				join(directory, 'demo/early.html'),
+				'<!-- Previous generated child output -->',
 			);
-			for (const file of ['esm.html', 'unpkg.html'])
-				copyFileSync(
-					new URL(`demo/${file}`, root),
-					join(directory, 'demo', file),
-				);
-			execFileSync(process.execPath, [
-				join(directory, 'scripts/update-demo-versions.js'),
-			]);
+			execFileSync('git', ['init', '--quiet', '-b', 'main'], {
+				cwd: directory,
+			});
+			execFileSync('git', ['config', 'user.name', 'Release fixture'], {
+				cwd: directory,
+			});
+			execFileSync(
+				'git',
+				['config', 'user.email', 'release@example.test'],
+				{ cwd: directory },
+			);
+			execFileSync('git', ['init', '--bare', '--quiet', remote]);
+			execFileSync('git', ['remote', 'add', 'origin', remote], {
+				cwd: directory,
+			});
+			execFileSync('git', ['add', '.'], { cwd: directory });
+			execFileSync(
+				'git',
+				['commit', '--quiet', '-m', 'Fixture baseline'],
+				{ cwd: directory },
+			);
+			execFileSync('git', ['push', '--quiet', '-u', 'origin', 'main'], {
+				cwd: directory,
+			});
+			execFileSync('npm', ['version', '9.8.7'], {
+				cwd: directory,
+				stdio: 'pipe',
+			});
 			for (const file of ['esm.html', 'unpkg.html']) {
 				const demo = readFileSync(
 					join(directory, 'demo', file),
@@ -106,12 +141,61 @@ describe('package contracts', () => {
 			expect(
 				readFileSync(join(directory, 'demo/unpkg.html'), 'utf8'),
 			).toContain('@aarongustafson/form-multi-switch@1.0.0/index.js');
-			expect(pkg.scripts.version).toBe(
-				'node scripts/update-demo-versions.js && git add demo/esm.html demo/unpkg.html',
+			const staged = execFileSync(
+				'git',
+				['show', '--pretty=format:', '--name-only', 'HEAD'],
+				{
+					cwd: directory,
+					encoding: 'utf8',
+				},
+			);
+			for (const file of [
+				'demo/esm.html',
+				'demo/unpkg.html',
+				'examples/catalog.json',
+				'examples/esm/snippet.html',
+				'examples/unpkg/snippet.html',
+				'demo/early.html',
+			])
+				expect(staged.split('\n')).toContain(file);
+			expect(
+				JSON.parse(
+					readFileSync(
+						join(directory, 'examples/catalog.json'),
+						'utf8',
+					),
+				).component.version,
+			).toBe('9.8.7');
+			expect(
+				execFileSync('git', ['status', '--porcelain'], {
+					cwd: directory,
+					encoding: 'utf8',
+				}),
+			).toBe('');
+			expect(
+				execFileSync(
+					'git',
+					['ls-remote', '--tags', 'origin', 'refs/tags/v9.8.7'],
+					{ cwd: directory, encoding: 'utf8' },
+				),
+			).toContain('refs/tags/v9.8.7');
+			expect(
+				execFileSync(
+					'git',
+					['--git-dir', remote, 'rev-parse', 'refs/heads/main'],
+					{
+						encoding: 'utf8',
+					},
+				).trim(),
+			).toBe(
+				execFileSync('git', ['rev-parse', 'HEAD'], {
+					cwd: directory,
+					encoding: 'utf8',
+				}).trim(),
 			);
 			expect(pkg.scripts.postversion).toBe('git push --follow-tags');
 		} finally {
-			rmSync(directory, { recursive: true, force: true });
+			rmSync(fixtureRoot, { recursive: true, force: true });
 		}
 	});
 
@@ -391,15 +475,14 @@ describe('package contracts', () => {
 		expect(button.disabled).toBe(true);
 		const reload = vi.spyOn(frame, 'src', 'set');
 		const source = frame.src;
-		const code = readFileSync(
-			new URL('demo/demo.js', root),
-			'utf8',
-		).replace(/^import ['"]\.\.\/define\.js['"];\s*/, '');
-		await runInNewContext(`(async () => {${code}})()`, {
-			document: template.content,
-			console,
-			FormData,
-		});
+		const { mountFrame } =
+			await import('../examples/cookie-persistence/behavior.js');
+		const { mountExample } =
+			await import('../examples/generated-control/behavior.js');
+		const cleanFrame = mountFrame(frame.parentElement);
+		const cleanExample = mountExample(
+			template.content.querySelector('#default').closest('.demo'),
+		);
 		expect(button.disabled).toBe(false);
 		const first = template.content.querySelector('#default');
 		first.dispatchEvent(
@@ -421,8 +504,9 @@ describe('package contracts', () => {
 				'Enhancement failed (storage): Blocked',
 			],
 		]) {
-			template.content.dispatchEvent(
+			first.dispatchEvent(
 				new CustomEvent(type, {
+					bubbles: true,
 					detail: { phase: 'storage', error: new Error('Blocked') },
 				}),
 			);
@@ -432,6 +516,8 @@ describe('package contracts', () => {
 		}
 		button.click();
 		expect(reload).toHaveBeenCalledExactlyOnceWith(source);
+		cleanFrame();
+		cleanExample();
 		reload.mockRestore();
 	});
 

@@ -1,0 +1,5 @@
+:root[data-theme='sepia'] {
+	color-scheme: light;
+	--page-background: #f6ecd6;
+	--page-color: #493921;
+}

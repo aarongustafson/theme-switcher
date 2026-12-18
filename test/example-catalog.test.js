@@ -1,0 +1,97 @@
+import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { cwd } from 'node:process';
+import { describe, expect, it, vi } from 'vitest';
+import { buildExamples } from '../scripts/build-examples.js';
+
+describe('authored example contracts', () => {
+	it('builds every public walkthrough and isolated document from declared sources', async () => {
+		const outputs = await buildExamples({ write: false });
+		const catalog = JSON.parse(outputs.get('examples/catalog.json'));
+		expect(catalog.examples).toHaveLength(19);
+		for (const example of catalog.examples) {
+			expect(example.storybook).toBe(false);
+			expect(example.storybookReason.trim()).not.toBe('');
+		}
+		for (const name of [
+			'index',
+			'esm',
+			'unpkg',
+			'documents',
+			'extra',
+			'early',
+			'storage',
+			'cookie',
+			'fallback',
+		])
+			expect(outputs.has(`demo/${name}.html`)).toBe(true);
+		const early = outputs.get('demo/early.html');
+		expect(early.indexOf('theme-switcher-early-demo')).toBeLessThan(
+			early.indexOf('<style>'),
+		);
+		expect(outputs.get('demo/fallback.html')).not.toContain('<script');
+		expect(JSON.stringify(catalog.publicFiles)).not.toContain(
+			'node_modules',
+		);
+		expect(outputs.get('demo/index.html')).toContain(
+			'https://unpkg.com/@aarongustafson/form-multi-switch@1.0.0/index.js',
+		);
+	});
+
+	it('mounts translated status and refresh behavior only inside its root and cleans up', async () => {
+		const { mountExample } =
+			await import('../examples/generated-control/behavior.js');
+		const root = document.createElement('div');
+		root.innerHTML = `<theme-switcher></theme-switcher>
+<output data-theme-status data-message="Choix : {value}. Résultat : {resolvedTheme}. Source : {source}."></output>
+<output data-theme-error data-theme-message="Thème ({phase}) : {message}" data-enhancement-message="Contrôle ({phase}) : {message}"></output>`;
+		const other = root.cloneNode(true);
+		const control = root.querySelector('theme-switcher');
+		const cleanup = mountExample(root);
+		const detail = { value: 'dark', resolvedTheme: 'dark', source: 'user' };
+		control.dispatchEvent(
+			new CustomEvent('theme-switcher:change', { detail }),
+		);
+		expect(root.querySelector('[data-theme-status]').textContent).toBe(
+			'Choix : dark. Résultat : dark. Source : user.',
+		);
+		expect(other.querySelector('output').textContent).toBe('');
+		cleanup();
+		control.dispatchEvent(
+			new CustomEvent('theme-switcher:change', {
+				detail: { ...detail, value: 'light' },
+			}),
+		);
+		expect(root.querySelector('[data-theme-status]').textContent).toContain(
+			'dark',
+		);
+		const { mountFrame } =
+			await import('../examples/cookie-persistence/behavior.js');
+		const frameRoot = document.createElement('div');
+		frameRoot.innerHTML =
+			'<iframe src="./cookie.html"></iframe><button disabled type="button">Actualiser</button>';
+		const frame = frameRoot.querySelector('iframe');
+		const button = frameRoot.querySelector('button');
+		const reload = vi.spyOn(frame, 'src', 'set');
+		const dispose = mountFrame(frameRoot);
+		button.click();
+		expect(reload).toHaveBeenCalledOnce();
+		dispose();
+		button.click();
+		expect(reload).toHaveBeenCalledOnce();
+		expect(button.disabled).toBe(true);
+	});
+
+	it('publishes the catalog without changing release identity or disabling publishing', async () => {
+		const pkg = JSON.parse(
+			await readFile(resolve(cwd(), 'package.json'), 'utf8'),
+		);
+		expect(pkg.version).toBe('1.1.1');
+		expect(pkg.exports['./examples/catalog.json']).toBe(
+			'./examples/catalog.json',
+		);
+		expect(pkg.files).toContain('examples/catalog.json');
+		expect(pkg.scripts.version).toContain('examples:build -- --stage');
+		expect(pkg.scripts.postversion).toBe('git push --follow-tags');
+	});
+});

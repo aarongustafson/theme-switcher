@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
-import { expectNativeFocus, serveDemo } from './demo-fixture.js';
+import { expectNativeFocus, serveDemo } from './theme-demo-fixture.js';
 
 const paths = [
 	'theme-switcher.js',
@@ -13,9 +13,9 @@ const paths = [
 	'demo/styles.css',
 	'demo/demo-shell.css',
 	'demo/embedded.css',
-	'demo/system.svg',
-	'demo/light.svg',
-	'demo/dark.svg',
+	'examples/assets/system.svg',
+	'examples/assets/light.svg',
+	'examples/assets/dark.svg',
 	...[
 		'index.js',
 		'define.js',
@@ -519,7 +519,10 @@ test('first drop-in example starts empty and upgrades to a working generated gro
 	await page.unrouteAll({ behavior: 'wait' });
 	await serveDemo(page, {
 		transformHtml: (html) =>
-			html.replace('<script type="module" src="./demo.js"></script>', ''),
+			html.replace(
+				'<script type="module" src="../define.js"></script>',
+				'',
+			),
 	});
 	await page.goto('http://code-demo.test/demo/index.html');
 	const first = page.locator('.code-demo-pair').first();
@@ -527,7 +530,7 @@ test('first drop-in example starts empty and upgrades to a working generated gro
 	await expect(control).toHaveAttribute('id', 'default');
 	await expect(control.locator(':scope > *')).toHaveCount(0);
 	await expect(control.getByRole('radio')).toHaveCount(0);
-	await page.addScriptTag({ type: 'module', url: '/demo/demo.js' });
+	await page.addScriptTag({ type: 'module', url: '/define.js' });
 	await page.evaluate(async () => {
 		await document.querySelector('#default').ready;
 	});

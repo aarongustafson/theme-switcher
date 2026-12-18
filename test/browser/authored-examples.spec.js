@@ -1,0 +1,125 @@
+import { readFile } from 'node:fs/promises';
+import { test, expect } from '@playwright/test';
+import { serveDemo } from './theme-demo-fixture.js';
+
+async function serveStaged(page) {
+	await serveDemo(page);
+	await page.route('http://code-demo.test/**', async (route) => {
+		const path = new URL(route.request().url()).pathname;
+		if (path.split('/').some((part) => part.startsWith('.')))
+			return route.abort();
+		try {
+			const body = await readFile(
+				new URL(`../../_site${path}`, import.meta.url),
+			);
+			const extension = path.split('.').at(-1);
+			await route.fulfill({
+				body,
+				contentType:
+					{
+						html: 'text/html',
+						js: 'text/javascript',
+						css: 'text/css',
+						svg: 'image/svg+xml',
+					}[extension] || 'application/octet-stream',
+			});
+		} catch (error) {
+			if (error.code !== 'ENOENT') throw error;
+			await route.fulfill({ status: 404, body: 'Not staged' });
+		}
+	});
+}
+
+test('staged closure preserves keyboard, synchronization, reset, frames, and refresh', async ({
+	page,
+}) => {
+	await serveStaged(page);
+	const failures = [];
+	page.on('requestfailed', (request) => failures.push(request.url()));
+	page.on('response', (response) => {
+		if (response.status() >= 400) failures.push(response.url());
+	});
+	page.on('pageerror', (error) => failures.push(error.message));
+	await page.goto('http://code-demo.test/demo/index.html');
+	const first = page.locator('#default');
+	await expect(first).toHaveAttribute('data-multi-switch-state', 'ready');
+	await first.getByRole('radio', { name: 'Light', exact: true }).focus();
+	await page.keyboard.press('Space');
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+	await expect(page.locator('#native input[value="light"]')).toBeChecked();
+	await page.locator('#native').locator('..').getByRole('button').click();
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'system');
+	const palette = page.frameLocator('iframe[src="./extra.html"]');
+	await palette.getByRole('radio', { name: 'Sepia', exact: true }).focus();
+	await page.keyboard.press('Space');
+	await expect(palette.locator('html')).toHaveAttribute(
+		'data-theme',
+		'sepia',
+	);
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'system');
+	const cookie = page.frameLocator('#cookie-demo');
+	await cookie.getByRole('radio', { name: 'Dark', exact: true }).focus();
+	await page.keyboard.press('Space');
+	await page.getByRole('button', { name: 'Refresh cookie example' }).click();
+	await expect(
+		cookie.getByRole('radio', { name: 'Dark', exact: true }),
+	).toBeChecked();
+	await expect(page.locator('#theme-status')).toContainText(
+		'Preference: system',
+	);
+	expect(failures).toEqual([]);
+});
+
+test('staged head restores before styles, and storage failure remains nonfatal', async ({
+	page,
+}) => {
+	await serveStaged(page);
+	await page.addInitScript(() => {
+		localStorage.setItem('theme-switcher-early-demo', 'dark');
+		window.firstStyledTheme = null;
+		new MutationObserver(() => {
+			if (
+				window.firstStyledTheme === null &&
+				document.querySelector('style, link[rel="stylesheet"]')
+			)
+				window.firstStyledTheme =
+					document.documentElement.dataset.theme;
+		}).observe(document, { subtree: true, childList: true });
+	});
+	await page.goto('http://code-demo.test/demo/early.html');
+	expect(await page.evaluate(() => window.firstStyledTheme)).toBe('dark');
+	await expect(
+		page.getByRole('radio', { name: 'Dark', exact: true }),
+	).toBeChecked();
+	await page.goto('http://code-demo.test/demo/storage.html');
+	await expect(page.getByRole('status')).toContainText(
+		'Storage intentionally blocked',
+	);
+	await page.getByRole('radio', { name: 'Light', exact: true }).focus();
+	await page.keyboard.press('Space');
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
+test('staged native fallback submits without JavaScript at a narrow viewport', async ({
+	browser,
+}) => {
+	const context = await browser.newContext({
+		javaScriptEnabled: false,
+		viewport: { width: 320, height: 800 },
+	});
+	try {
+		const page = await context.newPage();
+		await serveStaged(page);
+		await page.goto('http://code-demo.test/demo/fallback.html');
+		await page.getByRole('radio', { name: 'Dark', exact: true }).check();
+		await page.getByRole('button', { name: 'Submit to the URL' }).click();
+		await expect(page).toHaveURL(/fallback\.html\?theme=dark$/);
+		expect(
+			await page.evaluate(
+				() => document.documentElement.scrollWidth <= window.innerWidth,
+			),
+		).toBe(true);
+	} finally {
+		await context.close();
+	}
+});

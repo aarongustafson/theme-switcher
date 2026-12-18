@@ -1,31 +1,22 @@
 <!doctype html>
 <html lang="en">
 	<head>
-		<meta charset="utf-8" />
+		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>&lt;theme-switcher&gt; Web Component Demo</title>
 		<link rel="stylesheet" href="./demo-shell.css" />
 		<link rel="stylesheet" href="./styles.css" />
-		<script type="importmap">
-			{
-				"imports": {
-					"@aarongustafson/form-multi-switch": "../node_modules/@aarongustafson/form-multi-switch/index.js"
-				}
-			}
-		</script>
-		<script type="module" src="./demo.js"></script>
 	</head>
 	<body data-demo-page="full" data-syntax-theme="github">
 		<a class="skip-link" href="#main">Skip to examples</a>
 		<header>
 			<p class="eyebrow">Web component / Examples</p>
 			<h1>&lt;theme-switcher&gt;</h1>
-			<p class="lede">
+			<div class="lede">
 				A theme picker that generates native radios or enhances your own
-				markup, sets
-				<code>data-theme</code> on <code>&lt;html&gt;</code>, and
-				remembers the choice. Your CSS supplies the page’s colors. See
-				the
+				markup, sets <code>data-theme</code> on
+				<code>&lt;html&gt;</code>, and remembers the choice. Your CSS
+				supplies the page’s colors. See the
 				<a href="https://github.com/aarongustafson/form-multi-switch"
 					>&lt;form-multi-switch&gt;</a
 				>
@@ -35,14 +26,14 @@
 					>README</a
 				>
 				for installation and the API.
-			</p>
-			<noscript>
-				<p>
-					JavaScript is off. Authored radios still select and submit a
-					value, but they don’t change this page’s theme. Generated
-					controls are unavailable.
-				</p>
-			</noscript>
+				<noscript>
+					<p>
+						JavaScript is off. Authored radios still select and
+						submit a value, but they don’t change this page’s theme.
+						Generated controls are unavailable.
+					</p>
+				</noscript>
+			</div>
 			<nav aria-label="Component resources">
 				<a
 					href="https://github.com/aarongustafson/theme-switcher/blob/main/README.md"
@@ -51,13 +42,14 @@
 				<a href="https://github.com/aarongustafson/theme-switcher"
 					>View on GitHub</a
 				>
-				<a href="./esm.html">esm.sh source example</a>
-				<a href="./unpkg.html">unpkg source example</a>
+				<a href="./documents.html">Independent theme examples</a>
+				<a href="./esm.html">esm.sh example</a>
+				<a href="./unpkg.html">unpkg example</a>
 			</nav>
 			<div
 				id="demo-tabs-controls"
 				class="demo-tabs-controls"
-				hidden
+				hidden=""
 				data-code-label="Code"
 				data-live-label="Live example"
 				data-on-label="On"
@@ -69,7 +61,7 @@
 					aria-label="Use tabs for examples"
 				>
 					Use tabs for examples
-					<span data-tabs-state aria-hidden="true">Off</span>
+					<span data-tabs-state="" aria-hidden="true">Off</span>
 				</button>
 				<p>
 					Your choice is saved for other component demos on this site
@@ -80,7 +72,7 @@
 				id="demo-tabs-status"
 				class="enhancement-status"
 				role="status"
-				hidden
+				hidden=""
 				data-load-failure-message="Demo tabs could not load. Code and live examples remain available together."
 				data-preference-failure-message="Your browser could not save or read the tabs preference. Your choice still applies on this page."
 			></p>
@@ -88,26 +80,28 @@
 		<main id="main" tabindex="-1">
 			<p
 				id="microlighter-status"
-				data-loading-message="Loading optional code highlighting…"
-				data-failure-message="Code remains readable and selectable. Optional highlighting and Copy controls could not load."
-				data-theme-failure-message="Code highlighting and Copy controls are available, but the syntax theme could not load."
 				class="enhancement-status"
 				role="status"
 				hidden
+				data-loading-message="Loading optional code highlighting and Copy controls."
+				data-failure-message="MicroLighter could not load. Code remains readable and selectable; the component loads independently."
+				data-theme-failure-message="Code highlighting and Copy controls are available, but the syntax theme could not load. The component loads independently."
 			></p>
 			<p>
 				Controls in this document share its theme and use the demo-only
-				storage key <code>theme-switcher-demo</code>. Framed examples
-				have their own page themes and storage settings.
+				storage key
+				<code>theme-switcher-demo</code>. Framed examples have their own
+				page themes and storage settings.
 			</p>
 			<p>
 				Use <kbd>Tab</kbd> to reach a group, arrow keys to move between
 				choices, and <kbd>Space</kbd> to select. Only System follows
 				changes to your device’s color preference.
 			</p>
-			<section>
+
+			<section class="demo-section" id="start">
 				<h2>Start with an empty control</h2>
-				<div class="demo-section" id="generated-control">
+				<section class="demo-section" id="generated-control">
 					<h3>Drop in the theme picker</h3>
 					<p>
 						Use an empty <code>&lt;theme-switcher&gt;</code> to
@@ -120,6 +114,7 @@
 						instead when you need native controls without
 						JavaScript.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -127,27 +122,30 @@
 								class="code-panel"
 								language="html"
 								controls="copy"
-								data-label="HTML and page CSS"
+								data-label="HTML"
 							>
 								<pre
-									aria-label="Generated control and page colors code"
 									tabindex="0"
-								><code><mark>&lt;theme-switcher
-  storage-key="theme-switcher-demo"&gt;</mark>
-<mark>&lt;/theme-switcher&gt;</mark>
+									aria-label="Generated control and page colors code"
+									data-language="html"
+								><code><mark>&lt;theme-switcher storage-key=&quot;theme-switcher-demo&quot;&gt;</mark> <mark>&lt;/theme-switcher&gt;</mark>
 
-/* Your page styles */
-:root { color-scheme: light dark; }
-:root[<mark>data-theme='light'</mark>] {
+&lt;style&gt;
+<mark>/* Your page styles */
+:root {
+  color-scheme: light dark;
+}
+:root[data-theme='light'] {
   color-scheme: light;
 }
-:root[<mark>data-theme='dark'</mark>] {
+:root[data-theme='dark'] {
   color-scheme: dark;
 }
 body {
   background: Canvas;
   color: CanvasText;
-}</code></pre>
+}</mark>
+&lt;/style&gt;</code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div class="demo" data-demo-label="Live example">
@@ -155,9 +153,20 @@ body {
 									id="default"
 									storage-key="theme-switcher-demo"
 								></theme-switcher>
-								<output id="theme-status" aria-live="polite"
+								<output
+									id="theme-status"
+									data-theme-status
+									data-message="Preference: {value}. Resolved theme: {resolvedTheme}. Source: {source}."
+									aria-live="polite"
 									>Waiting for the component.</output
 								>
+								<output
+									id="demo-errors"
+									data-theme-error
+									data-theme-message="Theme diagnostic ({phase}): {message}"
+									data-enhancement-message="Enhancement failed ({phase}): {message}"
+									aria-live="polite"
+								></output>
 								<p>
 									<small
 										>Reload to restore the saved
@@ -167,8 +176,8 @@ body {
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
-				<div class="demo-section" id="native-radios">
+				</section>
+				<section class="demo-section" id="native-radios">
 					<h3>Supply the radio markup yourself</h3>
 					<p>
 						As an alternative to the empty control, wrap a labeled
@@ -180,6 +189,7 @@ body {
 						changing them doesn’t apply a theme. A server can use
 						the submitted value on the next page load.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -190,22 +200,28 @@ body {
 								data-label="HTML"
 							>
 								<pre
-									aria-label="Authored theme radios code"
 									tabindex="0"
+									aria-label="Authored theme radios code"
+									data-language="html"
 								><code>&lt;form&gt;
-  <mark>&lt;theme-switcher
-    storage-key="theme-switcher-demo"&gt;</mark>
+  <mark>&lt;theme-switcher storage-key=&quot;theme-switcher-demo&quot;&gt;</mark>
     &lt;fieldset&gt;
       &lt;legend&gt;Color theme&lt;/legend&gt;
-      &lt;label&gt;&lt;input type="radio" name="theme"
-        value="system" checked&gt;System&lt;/label&gt;
-      &lt;label&gt;&lt;input type="radio" name="theme"
-        value="light"&gt;Light&lt;/label&gt;
-      &lt;label&gt;&lt;input type="radio" name="theme"
-        value="dark"&gt;Dark&lt;/label&gt;
+      &lt;label
+        &gt;&lt;input
+          type=&quot;radio&quot;
+          name=&quot;theme&quot;
+          value=&quot;system&quot;
+          checked
+        /&gt;System&lt;/label
+      &gt;
+      &lt;label
+        &gt;&lt;input type=&quot;radio&quot; name=&quot;theme&quot; value=&quot;light&quot; /&gt;Light&lt;/label
+      &gt;
+      &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;theme&quot; value=&quot;dark&quot; /&gt;Dark&lt;/label&gt;
     &lt;/fieldset&gt;
   <mark>&lt;/theme-switcher&gt;</mark>
-  &lt;button type="reset"&gt;Reset appearance&lt;/button&gt;
+  &lt;button type=&quot;reset&quot;&gt;Reset appearance&lt;/button&gt;
 &lt;/form&gt;</code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
@@ -222,7 +238,7 @@ body {
 													type="radio"
 													name="theme"
 													value="system"
-													checked
+													checked=""
 												/>System</label
 											>
 											<label
@@ -252,8 +268,8 @@ body {
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
-				<div class="demo-section" id="native-fallback">
+				</section>
+				<section class="demo-section" id="native-fallback">
 					<h3>Submit without the component</h3>
 					<p>
 						This frame deliberately loads no component module.
@@ -263,6 +279,7 @@ body {
 						JavaScript and reload to compare the authored and
 						generated examples.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -273,18 +290,25 @@ body {
 								data-label="HTML"
 							>
 								<pre
-									aria-label="Native fallback form code"
 									tabindex="0"
-								><code>&lt;form action="./fallback.html" method="get"&gt;
+									aria-label="Native fallback form code"
+									data-language="html"
+								><code>&lt;form action=&quot;./fallback.html&quot; method=&quot;get&quot;&gt;
   <mark>&lt;theme-switcher&gt;</mark>
     &lt;fieldset&gt;
       &lt;legend&gt;Color theme&lt;/legend&gt;
-      &lt;label&gt;&lt;input type="radio" name="theme"
-        value="system" checked&gt;System&lt;/label&gt;
-      &lt;label&gt;&lt;input type="radio" name="theme"
-        value="light"&gt;Light&lt;/label&gt;
-      &lt;label&gt;&lt;input type="radio" name="theme"
-        value="dark"&gt;Dark&lt;/label&gt;
+      &lt;label
+        &gt;&lt;input
+          type=&quot;radio&quot;
+          name=&quot;theme&quot;
+          value=&quot;system&quot;
+          checked
+        /&gt;System&lt;/label
+      &gt;
+      &lt;label
+        &gt;&lt;input type=&quot;radio&quot; name=&quot;theme&quot; value=&quot;light&quot; /&gt;Light&lt;/label
+      &gt;
+      &lt;label&gt;&lt;input type=&quot;radio&quot; name=&quot;theme&quot; value=&quot;dark&quot; /&gt;Dark&lt;/label&gt;
     &lt;/fieldset&gt;
   <mark>&lt;/theme-switcher&gt;</mark>
   &lt;p&gt;&lt;button&gt;Submit to the URL&lt;/button&gt;&lt;/p&gt;
@@ -299,11 +323,11 @@ body {
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
+				</section>
 			</section>
-			<section>
+			<section class="demo-section" id="labels">
 				<h2>Choose themes and labels</h2>
-				<div class="demo-section" id="extra-themes">
+				<section class="demo-section" id="extra-themes">
 					<h3>Add a reading palette</h3>
 					<p>
 						Keep the exact values <code>system</code>,
@@ -312,6 +336,7 @@ body {
 						Sepia and uses <code>storage="none"</code>, so it
 						neither saves the choice nor changes the parent page.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -319,26 +344,31 @@ body {
 								class="code-panel"
 								language="html"
 								controls="copy"
-								data-label="HTML and page CSS"
+								data-label="HTML"
 							>
 								<pre
-									aria-label="Extra reading palette code"
 									tabindex="0"
-								><code><mark>&lt;theme-switcher storage="none"
-  label="Reading palette"
+									aria-label="Extra reading palette code"
+									data-language="html"
+								><code><mark>&lt;theme-switcher
+  storage=&quot;none&quot;
+  label=&quot;Reading palette&quot;
   choices='[
-    {"label":"System","value":"system"},
-    {"label":"Light","value":"light"},
-    {"label":"Dark","value":"dark"},
-    {"label":"Sepia","value":"sepia"}
-  ]'&gt;</mark>
+    {&quot;label&quot;:&quot;System&quot;,&quot;value&quot;:&quot;system&quot;},
+    {&quot;label&quot;:&quot;Light&quot;,&quot;value&quot;:&quot;light&quot;},
+    {&quot;label&quot;:&quot;Dark&quot;,&quot;value&quot;:&quot;dark&quot;},
+    {&quot;label&quot;:&quot;Sepia&quot;,&quot;value&quot;:&quot;sepia&quot;}
+  ]'
+&gt;</mark>
 <mark>&lt;/theme-switcher&gt;</mark>
 
-:root[<mark>data-theme='sepia'</mark>] {
+&lt;style&gt;
+<mark>:root[data-theme='sepia'] {
   color-scheme: light;
   --page-background: #f6ecd6;
   --page-color: #493921;
-}</code></pre>
+}</mark>
+&lt;/style&gt;</code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div class="demo" data-demo-label="Live example">
@@ -349,8 +379,8 @@ body {
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
-				<div class="demo-section" id="application-vocabulary">
+				</section>
+				<section class="demo-section" id="application-vocabulary">
 					<h3>Use your application’s vocabulary</h3>
 					<p>
 						Change the generated legend and default choice labels
@@ -362,6 +392,7 @@ body {
 						>
 						for shared configuration and custom choices.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -372,14 +403,16 @@ body {
 								data-label="HTML"
 							>
 								<pre
-									aria-label="Application vocabulary code"
 									tabindex="0"
+									aria-label="Application vocabulary code"
+									data-language="html"
 								><code><mark>&lt;theme-switcher
-  storage-key="theme-switcher-demo"
-  label="Reading appearance"
-  system-label="Use device setting"
-  light-label="Day"
-  dark-label="Night"&gt;</mark>
+  storage-key=&quot;theme-switcher-demo&quot;
+  label=&quot;Reading appearance&quot;
+  system-label=&quot;Use device setting&quot;
+  light-label=&quot;Day&quot;
+  dark-label=&quot;Night&quot;
+&gt;</mark>
 <mark>&lt;/theme-switcher&gt;</mark></code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
@@ -394,14 +427,15 @@ body {
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
-				<div class="demo-section" id="french-labels">
+				</section>
+				<section class="demo-section" id="french-labels">
 					<h3>Translate the labels into French</h3>
 					<p>
 						Translate the group name and each choice. Set the
 						language on the code and live example containers so the
 						English explanation stays outside that language scope.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -412,23 +446,24 @@ body {
 								data-label="HTML"
 							>
 								<pre
+									tabindex="0"
 									aria-label="Code des libellés français"
 									lang="fr"
 									data-language="html"
-									tabindex="0"
 								><code><mark>&lt;theme-switcher
-  storage-key="theme-switcher-demo"
-  label="Thème"
-  system-label="Appareil"
-  light-label="Clair"
-  dark-label="Sombre"&gt;</mark>
+  storage-key=&quot;theme-switcher-demo&quot;
+  label=&quot;Thème&quot;
+  system-label=&quot;Appareil&quot;
+  light-label=&quot;Clair&quot;
+  dark-label=&quot;Sombre&quot;
+&gt;</mark>
 <mark>&lt;/theme-switcher&gt;</mark></code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div
 								class="demo"
-								lang="fr"
 								data-demo-label="Exemple interactif"
+								lang="fr"
 							>
 								<theme-switcher
 									label="Thème"
@@ -440,8 +475,8 @@ body {
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
-				<div class="demo-section" id="arabic-rtl">
+				</section>
+				<section class="demo-section" id="arabic-rtl">
 					<h3>Use Arabic labels and right-to-left layout</h3>
 					<p>
 						Set <code>lang="ar"</code> and <code>dir="rtl"</code>
@@ -450,6 +485,7 @@ body {
 						the decorative icons shown here; their CSS appears in
 						the styling examples below.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -460,25 +496,28 @@ body {
 								data-label="HTML"
 							>
 								<pre
+									tabindex="0"
 									aria-label="شفرة التسميات العربية"
 									lang="ar"
 									data-language="html"
-									tabindex="0"
-								><code>&lt;div dir="rtl"&gt;
-  <mark>&lt;theme-switcher class="icons"
-    storage-key="theme-switcher-demo"
-    label="مظهر الموقع"
-    system-label="النظام"
-    light-label="فاتح"
-    dark-label="داكن"&gt;</mark>
+								><code>&lt;div dir=&quot;rtl&quot;&gt;
+  <mark>&lt;theme-switcher
+    class=&quot;icons&quot;
+    storage-key=&quot;theme-switcher-demo&quot;
+    label=&quot;مظهر الموقع&quot;
+    system-label=&quot;النظام&quot;
+    light-label=&quot;فاتح&quot;
+    dark-label=&quot;داكن&quot;
+  &gt;</mark>
   <mark>&lt;/theme-switcher&gt;</mark>
 &lt;/div&gt;</code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div
 								class="demo"
-								lang="ar"
 								data-demo-label="مثال تفاعلي"
+								lang="ar"
+								dir="rtl"
 							>
 								<div dir="rtl">
 									<theme-switcher
@@ -494,21 +533,11 @@ body {
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
+				</section>
 			</section>
-			<section>
+			<section class="demo-section" id="persistence">
 				<h2>Save preferences and restore them early</h2>
-				<p>
-					The component uses <code>localStorage</code> by default. A
-					valid saved choice wins over author defaults, including a
-					saved System choice. Additional controls join the current
-					page preference. See the
-					<a
-						href="https://github.com/aarongustafson/theme-switcher#how-preferences-are-loaded"
-						>preference order and readiness rules</a
-					>.
-				</p>
-				<div class="demo-section" id="cookie-persistence">
+				<section class="demo-section" id="cookie-persistence">
 					<h3>Share the preference with your server</h3>
 					<p>
 						Add <code>cookie</code> to mirror the choice in a cookie
@@ -518,42 +547,6 @@ body {
 						value against your themes before rendering it.
 						<code>storage="none"</code> disables both stores.
 					</p>
-					<div class="code-demo-pair">
-						<tabbed-interface data-demo-tabs presentation="linear">
-							<h4 data-demo-tab="code" hidden>Code</h4>
-							<micro-lighter
-								class="code-panel"
-								language="html"
-								controls="copy"
-								data-label="HTML"
-							>
-								<pre
-									aria-label="Cookie persistence code"
-									tabindex="0"
-								><code><mark>&lt;theme-switcher
-  storage-key="theme-switcher-cookie-demo"
-  cookie
-  label="Saved site appearance"&gt;</mark>
-<mark>&lt;/theme-switcher&gt;</mark></code></pre>
-							</micro-lighter>
-							<h4 data-demo-tab="live" hidden>Live example</h4>
-							<div class="demo" data-demo-label="Live example">
-								<iframe
-									id="cookie-demo"
-									src="./cookie.html"
-									title="Theme preference saved to localStorage and a cookie"
-								></iframe>
-								<button
-									type="button"
-									id="refresh-cookie-demo"
-									aria-controls="cookie-demo"
-									disabled
-								>
-									Refresh cookie example
-								</button>
-							</div>
-						</tabbed-interface>
-					</div>
 					<p>
 						Supply <code>cookie="server-theme"</code> to use a
 						different cookie name. See the
@@ -574,8 +567,47 @@ body {
 						retains the diagnostic example without changing the
 						stores on this page.
 					</p>
-				</div>
-				<div class="demo-section" id="prepaint-restoration">
+
+					<div class="code-demo-pair">
+						<tabbed-interface data-demo-tabs presentation="linear">
+							<h4 data-demo-tab="code" hidden>Code</h4>
+							<micro-lighter
+								class="code-panel"
+								language="html"
+								controls="copy"
+								data-label="HTML"
+							>
+								<pre
+									tabindex="0"
+									aria-label="Cookie persistence code"
+									data-language="html"
+								><code><mark>&lt;theme-switcher
+  storage-key=&quot;theme-switcher-cookie-demo&quot;
+  cookie
+  label=&quot;Saved site appearance&quot;
+&gt;</mark>
+<mark>&lt;/theme-switcher&gt;</mark></code></pre>
+							</micro-lighter>
+							<h4 data-demo-tab="live" hidden>Live example</h4>
+							<div class="demo" data-demo-label="Live example">
+								<iframe
+									id="cookie-demo"
+									src="./cookie.html"
+									title="Theme preference saved to localStorage and a cookie"
+								></iframe>
+								<button
+									type="button"
+									id="refresh-cookie-demo"
+									aria-controls="cookie-demo"
+									disabled=""
+								>
+									Refresh cookie example
+								</button>
+							</div>
+						</tabbed-interface>
+					</div>
+				</section>
+				<section class="demo-section" id="prepaint-restoration">
 					<h3>Apply a saved choice before first paint</h3>
 					<p>
 						Read the preference before your stylesheets load. Match
@@ -588,6 +620,7 @@ body {
 							Policy guidance</a
 						>.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -598,30 +631,30 @@ body {
 								data-label="HTML"
 							>
 								<pre
-									aria-label="Prepaint preference restoration code"
 									tabindex="0"
-								><code>&lt;script&gt;
-  let theme;
-  try {
-    theme = localStorage.getItem(
-      'theme-switcher-early-demo');
-  } catch (error) {
-    console.warn('Theme storage unavailable.',
-      error);
-  }
-  document.documentElement.setAttribute(
-    '<mark>data-theme</mark>',
-    ['system', 'light', 'dark'].includes(theme)
-      ? theme : 'system');
-&lt;/script&gt;
-&lt;link rel="stylesheet" href="./demo-shell.css"&gt;
-&lt;link rel="stylesheet" href="./styles.css"&gt;
-&lt;link rel="stylesheet" href="./embedded.css"&gt;
+									aria-label="Prepaint preference restoration code"
+									data-language="html"
+								><code><mark>&lt;script&gt;</mark>
+<mark>  let theme;</mark>
+<mark>  try {</mark>
+<mark>    theme = localStorage.getItem('theme-switcher-early-demo');</mark>
+<mark>  } catch (error) {</mark>
+<mark>    console.warn('Theme storage unavailable.', error);</mark>
+<mark>  }</mark>
+<mark>  document.documentElement.setAttribute(</mark>
+<mark>    'data-theme',</mark>
+<mark>    ['system', 'light', 'dark'].includes(theme) ? theme : 'system',</mark>
+<mark>  );</mark>
+<mark>&lt;/script&gt;</mark>
+<mark>&lt;link rel=&quot;stylesheet&quot; href=&quot;./demo-shell.css&quot; /&gt;</mark>
+<mark>&lt;link rel=&quot;stylesheet&quot; href=&quot;./styles.css&quot; /&gt;</mark>
+<mark>&lt;link rel=&quot;stylesheet&quot; href=&quot;./embedded.css&quot; /&gt;</mark>
 
 &lt;!-- In the body: --&gt;
 <mark>&lt;theme-switcher
-  storage-key="theme-switcher-early-demo"
-  label="Saved appearance"&gt;</mark>
+  storage-key=&quot;theme-switcher-early-demo&quot;
+  label=&quot;Saved appearance&quot;
+&gt;</mark>
 <mark>&lt;/theme-switcher&gt;</mark></code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
@@ -633,11 +666,11 @@ body {
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
+				</section>
 			</section>
-			<section>
+			<section class="demo-section" id="styling">
 				<h2>Style the controls</h2>
-				<div class="demo-section" id="pill-styling">
+				<section class="demo-section" id="pill-styling">
 					<h3>Restyle the segments</h3>
 					<p>
 						Use the inherited
@@ -648,6 +681,7 @@ body {
 						to change the shape and colors. Keep readable text, a
 						visible selection, and a clear focus outline.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -655,17 +689,21 @@ body {
 								class="code-panel"
 								language="html"
 								controls="copy"
-								data-label="HTML and CSS"
+								data-label="HTML"
 							>
 								<pre
-									aria-label="Pill segment styling code"
 									tabindex="0"
-								><code><mark>&lt;theme-switcher class="pill"
-  storage-key="theme-switcher-demo"
-  label="Site appearance"&gt;</mark>
+									aria-label="Pill segment styling code"
+									data-language="html"
+								><code><mark>&lt;theme-switcher
+  class=&quot;pill&quot;
+  storage-key=&quot;theme-switcher-demo&quot;
+  label=&quot;Site appearance&quot;
+&gt;</mark>
 <mark>&lt;/theme-switcher&gt;</mark>
 
-.pill {
+&lt;style&gt;
+<mark>.pill {
   --multi-switch-radius: 999px;
   --multi-switch-border: #173f63;
   --multi-switch-background: #eef4ff;
@@ -673,7 +711,8 @@ body {
   --multi-switch-selected-background: #173f63;
   --multi-switch-selected-color: #fff;
   --multi-switch-focus-color: #173f63;
-}</code></pre>
+}</mark>
+&lt;/style&gt;</code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div class="demo" data-demo-label="Live example">
@@ -685,8 +724,8 @@ body {
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
-				<div class="demo-section" id="text-and-icons">
+				</section>
+				<section class="demo-section" id="text-and-icons">
 					<h3>Add decorative icons beside text</h3>
 					<p>
 						CSS masks add icons without replacing the labels. Each
@@ -694,6 +733,7 @@ body {
 						colors, the mask retains its paint while the label keeps
 						automatic color adjustment.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -701,40 +741,44 @@ body {
 								class="code-panel"
 								language="html"
 								controls="copy"
-								data-label="HTML and CSS"
+								data-label="HTML"
 							>
 								<pre
-									aria-label="Text and decorative icons code"
 									tabindex="0"
-								><code><mark>&lt;theme-switcher class="icons"
-  storage-key="theme-switcher-demo"
-  label="Icons and text"&gt;</mark>
+									aria-label="Text and decorative icons code"
+									data-language="html"
+								><code><mark>&lt;theme-switcher
+  class=&quot;icons&quot;
+  storage-key=&quot;theme-switcher-demo&quot;
+  label=&quot;Icons and text&quot;
+&gt;</mark>
 <mark>&lt;/theme-switcher&gt;</mark>
 
-.icons [data-multi-switch-choice]::before {
+&lt;style&gt;
+<mark>.icons [data-multi-switch-choice]::before {
   content: '';
   inline-size: 1.25em;
   block-size: 1.25em;
   flex-shrink: 0;
   background: currentColor;
-  mask: var(--theme-icon) center / contain
-    no-repeat;
+  mask: var(--theme-icon) center / contain no-repeat;
 }
 .icons [data-value='system'] {
-  --theme-icon: url('./system.svg');
+  --theme-icon: url('../examples/assets/system.svg');
 }
 .icons [data-value='light'] {
-  --theme-icon: url('./light.svg');
+  --theme-icon: url('../examples/assets/light.svg');
 }
 .icons [data-value='dark'] {
-  --theme-icon: url('./dark.svg');
+  --theme-icon: url('../examples/assets/dark.svg');
 }
 @media (forced-colors: active) {
   .icons [data-multi-switch-choice]::before {
     background: currentColor;
     forced-color-adjust: none;
   }
-}</code></pre>
+}</mark>
+&lt;/style&gt;</code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div class="demo" data-demo-label="Live example">
@@ -746,8 +790,8 @@ body {
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
-				<div class="demo-section" id="icon-only-control">
+				</section>
+				<section class="demo-section" id="icon-only-control">
 					<h3>Hide choice text and the legend visually</h3>
 					<p>
 						<code>icon-only</code> visually hides choice text, but
@@ -757,6 +801,7 @@ body {
 						available to assistive technology. Keep visible context
 						for the control’s purpose.
 					</p>
+
 					<div class="code-demo-pair">
 						<tabbed-interface data-demo-tabs presentation="linear">
 							<h4 data-demo-tab="code" hidden>Code</h4>
@@ -764,18 +809,22 @@ body {
 								class="code-panel"
 								language="html"
 								controls="copy"
-								data-label="HTML and CSS"
+								data-label="HTML"
 							>
 								<pre
-									aria-label="Icon-only control and hidden legend code"
 									tabindex="0"
+									aria-label="Icon-only control and hidden legend code"
+									data-language="html"
 								><code><mark>&lt;theme-switcher
-  class="icons hide-legend" icon-only
-  storage-key="theme-switcher-demo"
-  label="Icon-only appearance"&gt;</mark>
+  class=&quot;icons hide-legend&quot;
+  icon-only
+  storage-key=&quot;theme-switcher-demo&quot;
+  label=&quot;Icon-only appearance&quot;
+&gt;</mark>
 <mark>&lt;/theme-switcher&gt;</mark>
 
-/* Reuse the .icons rules above. */
+&lt;style&gt;
+<mark>/* Reuse the .icons rules above. */
 theme-switcher.hide-legend legend {
   position: absolute;
   inline-size: 1px;
@@ -786,30 +835,39 @@ theme-switcher.hide-legend legend {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
-}</code></pre>
+}</mark>
+&lt;/style&gt;</code></pre>
 							</micro-lighter>
 							<h4 data-demo-tab="live" hidden>Live example</h4>
 							<div class="demo" data-demo-label="Live example">
 								<theme-switcher
 									id="icon-only"
 									class="icons hide-legend"
-									icon-only
+									icon-only=""
 									label="Icon-only appearance"
 									storage-key="theme-switcher-demo"
 								></theme-switcher>
 							</div>
 						</tabbed-interface>
 					</div>
-				</div>
+				</section>
 			</section>
 		</main>
-		<p id="demo-errors" role="status"></p>
 		<footer>
 			<p>
 				Made with ❤️ by
 				<a href="https://github.com/aarongustafson">Aaron Gustafson</a>.
 			</p>
 		</footer>
+		<script type="importmap">
+			{
+				"imports": {
+					"@aarongustafson/form-multi-switch": "https://unpkg.com/@aarongustafson/form-multi-switch@1.0.0/index.js"
+				}
+			}
+		</script>
+		<script type="module" src="../define.js"></script>
+		<script type="module" src="./example-behaviors.js"></script>
 		<script type="module" src="./code-examples.js"></script>
 	</body>
 </html>

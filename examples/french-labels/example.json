@@ -1,0 +1,15 @@
+{
+	"id": "french-labels",
+	"title": "Translate the labels into French",
+	"lang": "fr",
+	"dir": "ltr",
+	"description": "description.html",
+	"labels": {
+		"code": "Code des libellés français",
+		"live": "Exemple interactif"
+	},
+	"live": { "html": "live.html" },
+	"sources": [{ "file": "snippet.html", "language": "html" }],
+	"storybook": false,
+	"storybookReason": "Changes document-level theme state or embeds an independent document; inline Storybook mounting is not supported."
+}

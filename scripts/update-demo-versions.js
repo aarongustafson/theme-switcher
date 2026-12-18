@@ -13,12 +13,13 @@ const packageJson = JSON.parse(
 const version = packageJson.version;
 const packageName = packageJson.name;
 
-for (const file of ['esm.html', 'unpkg.html']) {
-	const path = join(rootDir, 'demo', file);
+for (const provider of ['esm', 'unpkg']) {
+	const file = `examples/${provider}/snippet.html`;
+	const path = join(rootDir, file);
 	const content = readFileSync(path, 'utf-8').replace(
 		new RegExp(`${packageName}@[\\d.]+\\/`, 'g'),
 		`${packageName}@${version}/`,
 	);
 	writeFileSync(path, content, 'utf-8');
-	console.log(`✓ Updated demo/${file} to version ${version}`);
+	console.log(`✓ Updated ${file} to version ${version}`);
 }

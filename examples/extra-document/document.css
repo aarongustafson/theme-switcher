@@ -1,0 +1,14 @@
+body {
+	font:
+		1rem/1.6 system-ui,
+		sans-serif;
+	max-inline-size: 80rem;
+	margin-inline: auto;
+	padding: 1rem;
+	color: var(--page-color, CanvasText);
+	background: var(--page-background, Canvas);
+}
+.embedded-example output {
+	display: block;
+	overflow-wrap: anywhere;
+}

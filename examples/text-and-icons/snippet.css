@@ -1,0 +1,23 @@
+.icons [data-multi-switch-choice]::before {
+	content: '';
+	inline-size: 1.25em;
+	block-size: 1.25em;
+	flex-shrink: 0;
+	background: currentColor;
+	mask: var(--theme-icon) center / contain no-repeat;
+}
+.icons [data-value='system'] {
+	--theme-icon: url('../examples/assets/system.svg');
+}
+.icons [data-value='light'] {
+	--theme-icon: url('../examples/assets/light.svg');
+}
+.icons [data-value='dark'] {
+	--theme-icon: url('../examples/assets/dark.svg');
+}
+@media (forced-colors: active) {
+	.icons [data-multi-switch-choice]::before {
+		background: currentColor;
+		forced-color-adjust: none;
+	}
+}

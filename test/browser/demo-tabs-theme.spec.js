@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { serveDemo } from './demo-fixture.js';
+import { serveDemo } from './theme-demo-fixture.js';
 
 const origin = 'http://code-demo.test';
 const tabsModule =
