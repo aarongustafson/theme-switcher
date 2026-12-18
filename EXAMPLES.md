@@ -53,5 +53,5 @@ regenerates and stages outputs, and retains the existing publishing
 `postversion` hook. Do not bump versions or publish as part of example edits.
 
 The builders are exact copies from
-`web-component-starter@cee890fddafc4de995e99f3b5752bafc5066d941`.
+`web-component-starter@be06b6eeda326e75ed21cf47e4e096d073c7c0aa`.
 Fix generic compiler behavior there rather than patching consumer copies.

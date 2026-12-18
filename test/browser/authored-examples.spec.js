@@ -137,14 +137,19 @@ test('staged native fallback submits without JavaScript at a narrow viewport', a
 	}
 });
 
-test('staged README tables scroll locally at 320px', async ({ page }) => {
+test('staged README tables scroll by keyboard at 320px', async ({ page }) => {
 	await page.setViewportSize({ width: 320, height: 800 });
 	await serveStaged(page);
 	await page.goto('http://code-demo.test/index.html');
 	const tables = page.locator('table');
 	expect(await tables.count()).toBeGreaterThan(0);
+	const regions = page.getByRole('region', {
+		name: /^Scrollable table \d+$/,
+	});
+	await expect(regions).toHaveCount(await tables.count());
+	await expect(tables.first()).toHaveCSS('display', 'table');
 	expect(
-		await tables.evaluateAll((elements) =>
+		await regions.evaluateAll((elements) =>
 			elements.every(
 				(table) => getComputedStyle(table).overflowX === 'auto',
 			),
@@ -155,6 +160,23 @@ test('staged README tables scroll locally at 320px', async ({ page }) => {
 			() => document.documentElement.scrollWidth <= innerWidth,
 		),
 	).toBe(true);
+	const scroller = regions.first();
+	for (let step = 0; step < 100; step++) {
+		await page.keyboard.press('Tab');
+		if (
+			await scroller.evaluate(
+				(element) => element === document.activeElement,
+			)
+		)
+			break;
+	}
+	await expect(scroller).toBeFocused();
+	await expect(scroller).toHaveCSS('outline-style', 'solid');
+	await expect(scroller).toHaveCSS('outline-width', '2px');
+	await page.keyboard.press('ArrowRight', { delay: 100 });
+	await expect
+		.poll(() => scroller.evaluate((element) => element.scrollLeft))
+		.toBeGreaterThan(0);
 });
 
 for (const state of ['saved', 'blocked']) {
