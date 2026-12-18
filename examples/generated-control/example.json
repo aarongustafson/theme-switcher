@@ -8,10 +8,7 @@
 		"code": "Generated control and page colors code",
 		"live": "Live example"
 	},
-	"live": {
-		"html": "live.html",
-		"behavior": { "file": "behavior.js", "export": "mountExample" }
-	},
+	"live": { "html": "live.html" },
 	"sources": [
 		{ "file": "snippet.html", "language": "html" },
 		{ "file": "snippet.css", "language": "css" }

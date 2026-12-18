@@ -646,9 +646,7 @@ body {
 <mark>    ['system', 'light', 'dark'].includes(theme) ? theme : 'system',</mark>
 <mark>  );</mark>
 <mark>&lt;/script&gt;</mark>
-<mark>&lt;link rel=&quot;stylesheet&quot; href=&quot;./demo-shell.css&quot; /&gt;</mark>
-<mark>&lt;link rel=&quot;stylesheet&quot; href=&quot;./styles.css&quot; /&gt;</mark>
-<mark>&lt;link rel=&quot;stylesheet&quot; href=&quot;./embedded.css&quot; /&gt;</mark>
+&lt;!-- Load your page styles here, after the restoration script. --&gt;
 
 &lt;!-- In the body: --&gt;
 <mark>&lt;theme-switcher
@@ -866,7 +864,7 @@ theme-switcher.hide-legend legend {
 				}
 			}
 		</script>
-		<script type="module" src="../define.js"></script>
+		<script type="module" src="../examples/assets/walkthrough.js"></script>
 		<script type="module" src="./example-behaviors.js"></script>
 		<script type="module" src="./code-examples.js"></script>
 	</body>

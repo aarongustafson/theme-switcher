@@ -86,12 +86,37 @@ describe('authored example contracts', () => {
 		const pkg = JSON.parse(
 			await readFile(resolve(cwd(), 'package.json'), 'utf8'),
 		);
-		expect(pkg.version).toBe('1.1.1');
+		const catalog = JSON.parse(
+			await readFile(resolve(cwd(), 'examples/catalog.json'), 'utf8'),
+		);
+		expect(catalog.component.version).toBe(pkg.version);
 		expect(pkg.exports['./examples/catalog.json']).toBe(
 			'./examples/catalog.json',
 		);
 		expect(pkg.files).toContain('examples/catalog.json');
 		expect(pkg.scripts.version).toContain('examples:build -- --stage');
 		expect(pkg.scripts.postversion).toBe('git push --follow-tags');
+	});
+
+	it('redeploys changes to every declared runtime file and the staged license', async () => {
+		const index = JSON.parse(
+			await readFile(resolve(cwd(), 'examples/index.json'), 'utf8'),
+		);
+		const workflow = await readFile(
+			resolve(cwd(), '.github/workflows/pages.yml'),
+			'utf8',
+		);
+		const lines = workflow.split('\n').map((line) => line.trim());
+		for (const file of [...index.publicFiles, 'LICENSE'])
+			expect(lines).toContain(`- '${file}'`);
+	});
+
+	it('keeps the copyable prepaint source independent of unstaged demo styles', async () => {
+		const source = await readFile(
+			resolve(cwd(), 'examples/prepaint-restoration/snippet.html'),
+			'utf8',
+		);
+		expect(source).not.toContain('./embedded.css');
+		expect(source).toContain('after the restoration script');
 	});
 });

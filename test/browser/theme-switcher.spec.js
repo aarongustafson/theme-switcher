@@ -520,7 +520,7 @@ test('first drop-in example starts empty and upgrades to a working generated gro
 	await serveDemo(page, {
 		transformHtml: (html) =>
 			html.replace(
-				'<script type="module" src="../define.js"></script>',
+				'<script type="module" src="../examples/assets/walkthrough.js"></script>',
 				'',
 			),
 	});
@@ -530,7 +530,10 @@ test('first drop-in example starts empty and upgrades to a working generated gro
 	await expect(control).toHaveAttribute('id', 'default');
 	await expect(control.locator(':scope > *')).toHaveCount(0);
 	await expect(control.getByRole('radio')).toHaveCount(0);
-	await page.addScriptTag({ type: 'module', url: '/define.js' });
+	await page.addScriptTag({
+		type: 'module',
+		url: '/examples/assets/walkthrough.js',
+	});
 	await page.evaluate(async () => {
 		await document.querySelector('#default').ready;
 	});

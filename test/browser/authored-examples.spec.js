@@ -111,6 +111,19 @@ test('staged native fallback submits without JavaScript at a narrow viewport', a
 		const page = await context.newPage();
 		await serveStaged(page);
 		await page.goto('http://code-demo.test/demo/fallback.html');
+		await expect(page.locator('body')).toHaveAttribute(
+			'data-demo-page',
+			'embedded',
+		);
+		const buttonStyle = await page
+			.getByRole('button', { name: 'Submit to the URL' })
+			.evaluate((button) => ({
+				height: button.getBoundingClientRect().height,
+				font: getComputedStyle(button).fontFamily,
+				bodyFont: getComputedStyle(document.body).fontFamily,
+			}));
+		expect(buttonStyle.height).toBeGreaterThanOrEqual(44);
+		expect(buttonStyle.font).toBe(buttonStyle.bodyFont);
 		await page.getByRole('radio', { name: 'Dark', exact: true }).check();
 		await page.getByRole('button', { name: 'Submit to the URL' }).click();
 		await expect(page).toHaveURL(/fallback\.html\?theme=dark$/);
@@ -123,3 +136,86 @@ test('staged native fallback submits without JavaScript at a narrow viewport', a
 		await context.close();
 	}
 });
+
+test('staged README tables scroll locally at 320px', async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 800 });
+	await serveStaged(page);
+	await page.goto('http://code-demo.test/index.html');
+	const tables = page.locator('table');
+	expect(await tables.count()).toBeGreaterThan(0);
+	expect(
+		await tables.evaluateAll((elements) =>
+			elements.every(
+				(table) => getComputedStyle(table).overflowX === 'auto',
+			),
+		),
+	).toBe(true);
+	expect(
+		await page.evaluate(
+			() => document.documentElement.scrollWidth <= innerWidth,
+		),
+	).toBe(true);
+});
+
+for (const state of ['saved', 'blocked']) {
+	test(`walkthrough captures ${state} startup state after a delayed behavior reload`, async ({
+		page,
+	}) => {
+		await serveStaged(page);
+		await page.goto('http://code-demo.test/demo/index.html');
+		await expect(page.locator('#default')).toHaveAttribute(
+			'data-multi-switch-state',
+			'ready',
+		);
+		if (state === 'saved') {
+			await page.evaluate(() =>
+				localStorage.setItem('theme-switcher-demo', 'dark'),
+			);
+		} else {
+			await page.addInitScript(() => {
+				Object.defineProperty(window, 'localStorage', {
+					configurable: true,
+					get() {
+						throw new DOMException(
+							'Storage blocked for startup test.',
+							'SecurityError',
+						);
+					},
+				});
+			});
+		}
+		let release;
+		let requested = false;
+		const gate = new Promise((resolve) => {
+			release = resolve;
+		});
+		await page.route(
+			/\/examples\/(?:generated-control\/behavior|assets\/generated-control)\.js$/,
+			async (route) => {
+				requested = true;
+				await gate;
+				await route.fallback();
+			},
+		);
+		try {
+			await page.reload({ waitUntil: 'commit' });
+			await expect.poll(() => requested).toBe(true);
+			await expect(page.locator('#default input')).toHaveCount(0);
+			release();
+			await expect(page.locator('#default')).toHaveAttribute(
+				'data-multi-switch-state',
+				'ready',
+			);
+			if (state === 'saved')
+				await expect(page.locator('#theme-status')).toContainText(
+					'Preference: dark. Resolved theme: dark.',
+				);
+			else
+				await expect(page.locator('#demo-errors')).toContainText(
+					'Theme diagnostic (storage): Storage blocked for startup test.',
+				);
+		} finally {
+			release();
+		}
+	});
+}

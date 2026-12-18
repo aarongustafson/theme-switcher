@@ -12,6 +12,8 @@ on:
             - 'define.js'
             - 'index.js'
             - 'README.md'
+            - 'LICENSE'
+            - 'custom-elements.json'
             - 'package.json'
             - 'package-lock.json'
             - '.github/workflows/pages.yml'

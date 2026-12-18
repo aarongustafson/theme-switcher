@@ -20,6 +20,17 @@ queries and listeners inside that root. Author labels and message templates in
 HTML, not in the modules, so translations can replace them without changing
 behavior. Catalog source, `head`, and behavior strings are inspection data:
 never evaluate them as source or inject document head content into a parent.
+The walkthrough entry mounts its status and diagnostic listeners before
+importing the component, so saved preferences and startup errors are reported
+even when the behavior module loads slowly.
+
+To reuse the walkthrough wiring, download
+[`walkthrough.js`](examples/assets/walkthrough.js) to
+`examples/assets/walkthrough.js` and
+[`generated-control.js`](examples/assets/generated-control.js) to
+`examples/assets/generated-control.js`. Keep that layout relative to the runtime
+`define.js` at the package root. These are module downloads, not inline snippets;
+their relative imports depend on those save paths.
 
 Every current example explicitly opts out of inline Storybook mounting.
 Theme pickers change document-level state, framed examples require independent
@@ -42,5 +53,5 @@ regenerates and stages outputs, and retains the existing publishing
 `postversion` hook. Do not bump versions or publish as part of example edits.
 
 The builders are exact copies from
-`web-component-starter@8de8e060b9e937c66800005c3aacdc807732118b`.
+`web-component-starter@cee890fddafc4de995e99f3b5752bafc5066d941`.
 Fix generic compiler behavior there rather than patching consumer copies.

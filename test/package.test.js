@@ -69,135 +69,188 @@ describe('package contracts', () => {
 		);
 	});
 
-	it('updates and stages both versioned CDN demos without changing the base pin', () => {
-		const fixtureRoot = join(
-			cwd(),
-			'.workspace',
-			`theme-version-${process.pid}`,
-		);
-		const directory = join(fixtureRoot, 'checkout');
-		const remote = join(fixtureRoot, 'remote.git');
-		try {
-			mkdirSync(directory, { recursive: true });
-			for (const file of [
-				'scripts',
-				'examples',
-				'demo',
-				'.prettierrc',
-				'index.js',
-				'define.js',
-				'theme-switcher.js',
-				'custom-elements.json',
-			])
-				cpSync(new URL(file, root), join(directory, file), {
-					recursive: true,
-				});
-			writeFileSync(
-				join(directory, 'package.json'),
-				JSON.stringify({
-					...pkg,
-					version: '1.1.1',
-				}),
+	it.each([
+		{ starting: '8.7.6', next: '9.8.7' },
+		{ starting: '9.8.7-beta.1+build.1', next: '9.8.7-beta.2' },
+	])(
+		'updates authored pins, generated demos, and release hooks from $starting to $next',
+		({ starting, next }) => {
+			const fixtureRoot = join(
+				cwd(),
+				'.workspace',
+				`theme-version-${process.pid}`,
 			);
-			writeFileSync(
-				join(directory, 'demo/early.html'),
-				'<!-- Previous generated child output -->',
-			);
-			execFileSync('git', ['init', '--quiet', '-b', 'main'], {
-				cwd: directory,
-			});
-			execFileSync('git', ['config', 'user.name', 'Release fixture'], {
-				cwd: directory,
-			});
-			execFileSync(
-				'git',
-				['config', 'user.email', 'release@example.test'],
-				{ cwd: directory },
-			);
-			execFileSync('git', ['init', '--bare', '--quiet', remote]);
-			execFileSync('git', ['remote', 'add', 'origin', remote], {
-				cwd: directory,
-			});
-			execFileSync('git', ['add', '.'], { cwd: directory });
-			execFileSync(
-				'git',
-				['commit', '--quiet', '-m', 'Fixture baseline'],
-				{ cwd: directory },
-			);
-			execFileSync('git', ['push', '--quiet', '-u', 'origin', 'main'], {
-				cwd: directory,
-			});
-			execFileSync('npm', ['version', '9.8.7'], {
-				cwd: directory,
-				stdio: 'pipe',
-			});
-			for (const file of ['esm.html', 'unpkg.html']) {
-				const demo = readFileSync(
-					join(directory, 'demo', file),
-					'utf8',
+			const directory = join(fixtureRoot, 'checkout');
+			const remote = join(fixtureRoot, 'remote.git');
+			try {
+				mkdirSync(directory, { recursive: true });
+				for (const file of [
+					'scripts',
+					'examples',
+					'demo',
+					'.prettierrc',
+					'index.js',
+					'define.js',
+					'theme-switcher.js',
+					'custom-elements.json',
+					'test',
+					'vitest.config.js',
+					'.github',
+					'.gitignore',
+				])
+					cpSync(new URL(file, root), join(directory, file), {
+						recursive: true,
+					});
+				writeFileSync(
+					join(directory, 'package.json'),
+					JSON.stringify({
+						...pkg,
+						version: starting,
+					}),
 				);
-				expect(demo).toContain(`${pkg.name}@9.8.7/`);
-			}
-			expect(
-				readFileSync(join(directory, 'demo/unpkg.html'), 'utf8'),
-			).toContain('@aarongustafson/form-multi-switch@1.0.0/index.js');
-			const staged = execFileSync(
-				'git',
-				['show', '--pretty=format:', '--name-only', 'HEAD'],
-				{
+				for (const provider of ['esm', 'unpkg']) {
+					const path = join(
+						directory,
+						'examples',
+						provider,
+						'snippet.html',
+					);
+					writeFileSync(
+						path,
+						readFileSync(path, 'utf8').replaceAll(
+							`${pkg.name}@${pkg.version}/`,
+							`${pkg.name}@${starting}/`,
+						),
+					);
+				}
+				writeFileSync(
+					join(directory, 'demo/early.html'),
+					'<!-- Previous generated child output -->',
+				);
+				execFileSync('git', ['init', '--quiet', '-b', 'main'], {
 					cwd: directory,
-					encoding: 'utf8',
-				},
-			);
-			for (const file of [
-				'demo/esm.html',
-				'demo/unpkg.html',
-				'examples/catalog.json',
-				'examples/esm/snippet.html',
-				'examples/unpkg/snippet.html',
-				'demo/early.html',
-			])
-				expect(staged.split('\n')).toContain(file);
-			expect(
-				JSON.parse(
-					readFileSync(
-						join(directory, 'examples/catalog.json'),
-						'utf8',
-					),
-				).component.version,
-			).toBe('9.8.7');
-			expect(
-				execFileSync('git', ['status', '--porcelain'], {
-					cwd: directory,
-					encoding: 'utf8',
-				}),
-			).toBe('');
-			expect(
+				});
 				execFileSync(
 					'git',
-					['ls-remote', '--tags', 'origin', 'refs/tags/v9.8.7'],
-					{ cwd: directory, encoding: 'utf8' },
-				),
-			).toContain('refs/tags/v9.8.7');
-			expect(
-				execFileSync(
-					'git',
-					['--git-dir', remote, 'rev-parse', 'refs/heads/main'],
+					['config', 'user.name', 'Release fixture'],
 					{
+						cwd: directory,
+					},
+				);
+				execFileSync(
+					'git',
+					['config', 'user.email', 'release@example.test'],
+					{ cwd: directory },
+				);
+				execFileSync('git', ['init', '--bare', '--quiet', remote]);
+				execFileSync('git', ['remote', 'add', 'origin', remote], {
+					cwd: directory,
+				});
+				execFileSync('git', ['add', '.'], { cwd: directory });
+				execFileSync(
+					'git',
+					['commit', '--quiet', '-m', 'Fixture baseline'],
+					{ cwd: directory },
+				);
+				execFileSync(
+					'git',
+					['push', '--quiet', '-u', 'origin', 'main'],
+					{
+						cwd: directory,
+					},
+				);
+				execFileSync('npm', ['version', next], {
+					cwd: directory,
+					stdio: 'pipe',
+				});
+				for (const file of ['esm.html', 'unpkg.html']) {
+					const demo = readFileSync(
+						join(directory, 'demo', file),
+						'utf8',
+					);
+					expect(demo).toContain(`${pkg.name}@${next}/`);
+				}
+				for (const provider of ['esm', 'unpkg']) {
+					const authored = readFileSync(
+						join(directory, 'examples', provider, 'snippet.html'),
+						'utf8',
+					);
+					expect(authored).toContain(`${pkg.name}@${next}/`);
+					expect(authored).not.toContain(`${pkg.name}@${starting}/`);
+				}
+				expect(
+					readFileSync(join(directory, 'demo/unpkg.html'), 'utf8'),
+				).toContain('@aarongustafson/form-multi-switch@1.0.0/index.js');
+				const staged = execFileSync(
+					'git',
+					['show', '--pretty=format:', '--name-only', 'HEAD'],
+					{
+						cwd: directory,
 						encoding: 'utf8',
 					},
-				).trim(),
-			).toBe(
-				execFileSync('git', ['rev-parse', 'HEAD'], {
-					cwd: directory,
-					encoding: 'utf8',
-				}).trim(),
-			);
-			expect(pkg.scripts.postversion).toBe('git push --follow-tags');
-		} finally {
-			rmSync(fixtureRoot, { recursive: true, force: true });
-		}
-	});
+				);
+				for (const file of [
+					'demo/esm.html',
+					'demo/unpkg.html',
+					'examples/catalog.json',
+					'examples/esm/snippet.html',
+					'examples/unpkg/snippet.html',
+					'demo/early.html',
+				])
+					expect(staged.split('\n')).toContain(file);
+				expect(
+					JSON.parse(
+						readFileSync(
+							join(directory, 'examples/catalog.json'),
+							'utf8',
+						),
+					).component.version,
+				).toBe(next);
+				execFileSync(
+					'npm',
+					[
+						'run',
+						'test:run',
+						'--',
+						'test/example-catalog.test.js',
+						'--reporter=dot',
+					],
+					{ cwd: directory, stdio: 'pipe' },
+				);
+				expect(
+					execFileSync('git', ['status', '--porcelain'], {
+						cwd: directory,
+						encoding: 'utf8',
+					}),
+				).toBe('');
+				expect(
+					execFileSync(
+						'git',
+						['ls-remote', '--tags', 'origin', `refs/tags/v${next}`],
+						{ cwd: directory, encoding: 'utf8' },
+					),
+				).toContain(`refs/tags/v${next}`);
+				expect(
+					execFileSync(
+						'git',
+						['--git-dir', remote, 'rev-parse', 'refs/heads/main'],
+						{
+							encoding: 'utf8',
+						},
+					).trim(),
+				).toBe(
+					execFileSync('git', ['rev-parse', 'HEAD'], {
+						cwd: directory,
+						encoding: 'utf8',
+					}).trim(),
+				);
+				expect(pkg.scripts.postversion).toBe('git push --follow-tags');
+			} finally {
+				rmSync(fixtureRoot, { recursive: true, force: true });
+			}
+		},
+		20000,
+	);
 
 	const restorationScripts = [
 		...readFileSync(new URL('README.md', root), 'utf8').matchAll(

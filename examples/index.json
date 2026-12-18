@@ -25,6 +25,14 @@
 		{
 			"file": "dark.svg",
 			"output": "examples/assets/dark.svg"
+		},
+		{
+			"file": "generated-control/behavior.js",
+			"output": "examples/assets/generated-control.js"
+		},
+		{
+			"file": "assets/walkthrough.js",
+			"output": "examples/assets/walkthrough.js"
 		}
 	],
 	"pages": [

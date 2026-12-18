@@ -25,10 +25,7 @@
 				"code": "Generated control and page colors code",
 				"live": "Live example"
 			},
-			"live": {
-				"html": "live.html",
-				"behavior": { "file": "behavior.js", "export": "mountExample" }
-			},
+			"live": { "html": "live.html" },
 			"sources": [
 				{
 					"file": "snippet.html",
@@ -47,8 +44,8 @@
 			"storybookReason": "Changes document-level theme state or embeds an independent document; inline Storybook mounting is not supported.",
 			"html": "<theme-switcher id=\"default\" storage-key=\"theme-switcher-demo\"></theme-switcher>\n<output\n\tid=\"theme-status\"\n\tdata-theme-status\n\tdata-message=\"Preference: {value}. Resolved theme: {resolvedTheme}. Source: {source}.\"\n\taria-live=\"polite\"\n\t>Waiting for the component.</output\n>\n<output\n\tid=\"demo-errors\"\n\tdata-theme-error\n\tdata-theme-message=\"Theme diagnostic ({phase}): {message}\"\n\tdata-enhancement-message=\"Enhancement failed ({phase}): {message}\"\n\taria-live=\"polite\"\n></output>\n<p>\n\t<small>Reload to restore the saved choice.</small>\n</p>\n",
 			"styles": "",
-			"behavior": "function message(pattern, values) {\n\treturn pattern.replace(/\\{(\\w+)\\}/g, (token, key) =>\n\t\tObject.hasOwn(values, key) ? String(values[key]) : token,\n\t);\n}\n\nexport function mountExample(root) {\n\tconst control = root.querySelector('theme-switcher');\n\tconst status = root.querySelector('[data-theme-status]');\n\tconst errors = root.querySelector('[data-theme-error]');\n\tconst update = ({ detail }) => {\n\t\tstatus.textContent = message(status.dataset.message, detail);\n\t};\n\tconst report = (event) => {\n\t\tconst { phase, error } = event.detail;\n\t\terrors.textContent = message(\n\t\t\tevent.type === 'theme-switcher:error'\n\t\t\t\t? errors.dataset.themeMessage\n\t\t\t\t: errors.dataset.enhancementMessage,\n\t\t\t{ phase, message: error.message },\n\t\t);\n\t};\n\tcontrol.addEventListener('theme-switcher:change', update);\n\troot.addEventListener('theme-switcher:error', report);\n\troot.addEventListener('form-multi-switch:error', report);\n\treturn () => {\n\t\tcontrol.removeEventListener('theme-switcher:change', update);\n\t\troot.removeEventListener('theme-switcher:error', report);\n\t\troot.removeEventListener('form-multi-switch:error', report);\n\t};\n}\n",
-			"behaviorPath": "../examples/generated-control/behavior.js"
+			"behavior": null,
+			"behaviorPath": null
 		},
 		{
 			"id": "native-radios",
@@ -256,8 +253,8 @@
 				{
 					"file": "snippet.html",
 					"language": "html",
-					"code": "<script>\n  let theme;\n  try {\n    theme = localStorage.getItem('theme-switcher-early-demo');\n  } catch (error) {\n    console.warn('Theme storage unavailable.', error);\n  }\n  document.documentElement.setAttribute(\n    'data-theme',\n    ['system', 'light', 'dark'].includes(theme) ? theme : 'system',\n  );\n</script>\n<link rel=\"stylesheet\" href=\"./demo-shell.css\" />\n<link rel=\"stylesheet\" href=\"./styles.css\" />\n<link rel=\"stylesheet\" href=\"./embedded.css\" />\n\n<!-- In the body: -->\n<theme-switcher\n  storage-key=\"theme-switcher-early-demo\"\n  label=\"Saved appearance\"\n>\n</theme-switcher>",
-					"marked": "<mark>&lt;script&gt;</mark>\n<mark>  let theme;</mark>\n<mark>  try {</mark>\n<mark>    theme = localStorage.getItem('theme-switcher-early-demo');</mark>\n<mark>  } catch (error) {</mark>\n<mark>    console.warn('Theme storage unavailable.', error);</mark>\n<mark>  }</mark>\n<mark>  document.documentElement.setAttribute(</mark>\n<mark>    'data-theme',</mark>\n<mark>    ['system', 'light', 'dark'].includes(theme) ? theme : 'system',</mark>\n<mark>  );</mark>\n<mark>&lt;/script&gt;</mark>\n<mark>&lt;link rel=&quot;stylesheet&quot; href=&quot;./demo-shell.css&quot; /&gt;</mark>\n<mark>&lt;link rel=&quot;stylesheet&quot; href=&quot;./styles.css&quot; /&gt;</mark>\n<mark>&lt;link rel=&quot;stylesheet&quot; href=&quot;./embedded.css&quot; /&gt;</mark>\n\n&lt;!-- In the body: --&gt;\n<mark>&lt;theme-switcher\n  storage-key=&quot;theme-switcher-early-demo&quot;\n  label=&quot;Saved appearance&quot;\n&gt;</mark>\n<mark>&lt;/theme-switcher&gt;</mark>"
+					"code": "<script>\n  let theme;\n  try {\n    theme = localStorage.getItem('theme-switcher-early-demo');\n  } catch (error) {\n    console.warn('Theme storage unavailable.', error);\n  }\n  document.documentElement.setAttribute(\n    'data-theme',\n    ['system', 'light', 'dark'].includes(theme) ? theme : 'system',\n  );\n</script>\n<!-- Load your page styles here, after the restoration script. -->\n\n<!-- In the body: -->\n<theme-switcher\n  storage-key=\"theme-switcher-early-demo\"\n  label=\"Saved appearance\"\n>\n</theme-switcher>",
+					"marked": "<mark>&lt;script&gt;</mark>\n<mark>  let theme;</mark>\n<mark>  try {</mark>\n<mark>    theme = localStorage.getItem('theme-switcher-early-demo');</mark>\n<mark>  } catch (error) {</mark>\n<mark>    console.warn('Theme storage unavailable.', error);</mark>\n<mark>  }</mark>\n<mark>  document.documentElement.setAttribute(</mark>\n<mark>    'data-theme',</mark>\n<mark>    ['system', 'light', 'dark'].includes(theme) ? theme : 'system',</mark>\n<mark>  );</mark>\n<mark>&lt;/script&gt;</mark>\n&lt;!-- Load your page styles here, after the restoration script. --&gt;\n\n&lt;!-- In the body: --&gt;\n<mark>&lt;theme-switcher\n  storage-key=&quot;theme-switcher-early-demo&quot;\n  label=&quot;Saved appearance&quot;\n&gt;</mark>\n<mark>&lt;/theme-switcher&gt;</mark>"
 				}
 			],
 			"storybook": false,
@@ -625,6 +622,14 @@
 	"assets": [
 		{ "file": "system.svg", "output": "examples/assets/system.svg" },
 		{ "file": "light.svg", "output": "examples/assets/light.svg" },
-		{ "file": "dark.svg", "output": "examples/assets/dark.svg" }
+		{ "file": "dark.svg", "output": "examples/assets/dark.svg" },
+		{
+			"file": "generated-control/behavior.js",
+			"output": "examples/assets/generated-control.js"
+		},
+		{
+			"file": "assets/walkthrough.js",
+			"output": "examples/assets/walkthrough.js"
+		}
 	]
 }
