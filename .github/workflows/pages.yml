@@ -40,7 +40,7 @@ jobs:
                   node-version: 24
                   cache: 'npm'
 
-            - run: npm ci
+            - run: npm ci --ignore-scripts
 
             - name: Stage the declared public site
               run: npm run pages:build
