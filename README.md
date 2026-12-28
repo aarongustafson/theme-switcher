@@ -54,7 +54,7 @@ customElements.define('theme-switcher', ThemeSwitcherElement);
 
 Use a bundler or an import map to resolve the `@aarongustafson/form-multi-switch`
 dependency in a browser. The [local demo](demo/index.html) includes an import map;
-run `npm install` before serving the repository.
+follow [the development setup](CONTRIBUTING.md#development-setup) before serving the repository.
 
 ## Basic usage
 
@@ -627,6 +627,9 @@ your supported browsers and assistive technologies before shipping.
 
 ## Development
 
+Follow [the development setup](CONTRIBUTING.md#development-setup) for the
+required Node.js/npm versions and a clean dependency install.
+
 Author demos using [the example editing guide](EXAMPLES.md), then run
 `npm run examples:build`. `npm run pages:build` stages the declared public site
 under `_site/`; it does not copy dependencies or publish anything. The demos
@@ -645,7 +648,6 @@ Failed tests retain traces in `test-results/`, uploaded as
 network data, so review their contents before sharing.
 
 ```sh
-npm install
 npm run test:run
 npm run test:types
 npm run lint
