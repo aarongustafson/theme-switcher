@@ -5,7 +5,7 @@
 		"package": "@aarongustafson/theme-switcher",
 		"tagName": "theme-switcher",
 		"registrationExport": "./define.js",
-		"version": "1.1.1"
+		"version": "1.2.0"
 	},
 	"styles": ":root[data-theme='light'] {\n\tcolor-scheme: light;\n}\n\n:root[data-theme='dark'] {\n\tcolor-scheme: dark;\n}\n\n:root[data-theme='sepia'] {\n\tcolor-scheme: light;\n\t--page-background: #f6ecd6;\n\t--page-color: #493921;\n}\n\ntheme-switcher {\n\tmargin-block: 1rem;\n}\n\n.demo button,\nbody[data-demo-page='embedded'] button {\n\tfont: inherit;\n\tmin-block-size: 2.75rem;\n\tpadding: 0.35em 0.8em;\n\tcursor: pointer;\n}\n\n.demo output,\nbody[data-demo-page='embedded'] output {\n\tdisplay: block;\n\toverflow-wrap: anywhere;\n}\n\n.pill {\n\t--multi-switch-radius: 999px;\n\t--multi-switch-border: #173f63;\n\t--multi-switch-background: #eef4ff;\n\t--multi-switch-color: #173f63;\n\t--multi-switch-selected-background: #173f63;\n\t--multi-switch-selected-color: #fff;\n\t--multi-switch-focus-color: #173f63;\n}\n\ntheme-switcher.hide-legend legend {\n\tposition: absolute;\n\tinline-size: 1px;\n\tblock-size: 1px;\n\tpadding: 0;\n\tmargin: -1px;\n\toverflow: hidden;\n\tclip-path: inset(50%);\n\twhite-space: nowrap;\n\tborder: 0;\n}\n\n.icons [data-multi-switch-choice]::before {\n\tcontent: '';\n\tinline-size: 1.25em;\n\tblock-size: 1.25em;\n\tflex-shrink: 0;\n\tbackground: currentColor;\n\tmask: var(--theme-icon) center / contain no-repeat;\n}\n\n.icons [data-value='system'] {\n\t--theme-icon: url('../examples/assets/system.svg');\n}\n\n.icons [data-value='light'] {\n\t--theme-icon: url('../examples/assets/light.svg');\n}\n\n.icons [data-value='dark'] {\n\t--theme-icon: url('../examples/assets/dark.svg');\n}\n\n@media (forced-colors: active) {\n\t.icons [data-multi-switch-choice]::before {\n\t\tbackground: currentColor;\n\t\t/* Preserve the mask's paint, not the label's colors. */\n\t\tforced-color-adjust: none;\n\t}\n}\n\n.demo iframe {\n\tdisplay: block;\n\tinline-size: 100%;\n\tmin-block-size: 22rem;\n\tborder: 1px solid ButtonBorder;\n\tbox-sizing: border-box;\n\tbackground: Canvas;\n}\n\n.demo > iframe + button {\n\tmargin-block-start: 1rem;\n}\n",
 	"publicFiles": [
@@ -587,8 +587,8 @@
 				{
 					"file": "snippet.html",
 					"language": "html",
-					"code": "<script type=\"module\">\n  import { ThemeSwitcherElement } from 'https://esm.sh/@aarongustafson/theme-switcher@1.1.1/theme-switcher.js?bundle&target=es2022';\n  customElements.define('theme-switcher', ThemeSwitcherElement);\n</script>\n<theme-switcher label=\"Color theme\"> </theme-switcher>",
-					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;</mark>\n<mark>  import { ThemeSwitcherElement } from 'https://esm.sh/@aarongustafson/theme-switcher@1.1.1/theme-switcher.js?bundle&amp;target=es2022';</mark>\n<mark>  customElements.define('theme-switcher', ThemeSwitcherElement);</mark>\n<mark>&lt;/script&gt;</mark>\n<mark>&lt;theme-switcher label=&quot;Color theme&quot;&gt;</mark> <mark>&lt;/theme-switcher&gt;</mark>"
+					"code": "<script type=\"module\">\n  import { ThemeSwitcherElement } from 'https://esm.sh/@aarongustafson/theme-switcher@1.2.0/theme-switcher.js?bundle&target=es2022';\n  customElements.define('theme-switcher', ThemeSwitcherElement);\n</script>\n<theme-switcher label=\"Color theme\"> </theme-switcher>",
+					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;</mark>\n<mark>  import { ThemeSwitcherElement } from 'https://esm.sh/@aarongustafson/theme-switcher@1.2.0/theme-switcher.js?bundle&amp;target=es2022';</mark>\n<mark>  customElements.define('theme-switcher', ThemeSwitcherElement);</mark>\n<mark>&lt;/script&gt;</mark>\n<mark>&lt;theme-switcher label=&quot;Color theme&quot;&gt;</mark> <mark>&lt;/theme-switcher&gt;</mark>"
 				}
 			],
 			"storybook": false,
@@ -613,8 +613,8 @@
 				{
 					"file": "snippet.html",
 					"language": "html",
-					"code": "<script type=\"importmap\">\n  {\n    \"imports\": {\n      \"@aarongustafson/form-multi-switch\": \"https://unpkg.com/@aarongustafson/form-multi-switch@1.0.0/index.js\"\n    }\n  }\n</script>\n<script\n  type=\"module\"\n  src=\"https://unpkg.com/@aarongustafson/theme-switcher@1.1.1/define.js\"\n></script>\n<theme-switcher label=\"Color theme\"> </theme-switcher>",
-					"marked": "<mark>&lt;script type=&quot;importmap&quot;&gt;</mark>\n<mark>  {</mark>\n<mark>    &quot;imports&quot;: {</mark>\n<mark>      &quot;@aarongustafson/form-multi-switch&quot;: &quot;https://unpkg.com/@aarongustafson/form-multi-switch@1.0.0/index.js&quot;</mark>\n<mark>    }</mark>\n<mark>  }</mark>\n<mark>&lt;/script&gt;</mark>\n<mark>&lt;script</mark>\n<mark>  type=&quot;module&quot;</mark>\n<mark>  src=&quot;https://unpkg.com/@aarongustafson/theme-switcher@1.1.1/define.js&quot;</mark>\n<mark>&gt;&lt;/script&gt;</mark>\n<mark>&lt;theme-switcher label=&quot;Color theme&quot;&gt;</mark> <mark>&lt;/theme-switcher&gt;</mark>"
+					"code": "<script type=\"importmap\">\n  {\n    \"imports\": {\n      \"@aarongustafson/form-multi-switch\": \"https://unpkg.com/@aarongustafson/form-multi-switch@1.0.0/index.js\"\n    }\n  }\n</script>\n<script\n  type=\"module\"\n  src=\"https://unpkg.com/@aarongustafson/theme-switcher@1.2.0/define.js\"\n></script>\n<theme-switcher label=\"Color theme\"> </theme-switcher>",
+					"marked": "<mark>&lt;script type=&quot;importmap&quot;&gt;</mark>\n<mark>  {</mark>\n<mark>    &quot;imports&quot;: {</mark>\n<mark>      &quot;@aarongustafson/form-multi-switch&quot;: &quot;https://unpkg.com/@aarongustafson/form-multi-switch@1.0.0/index.js&quot;</mark>\n<mark>    }</mark>\n<mark>  }</mark>\n<mark>&lt;/script&gt;</mark>\n<mark>&lt;script</mark>\n<mark>  type=&quot;module&quot;</mark>\n<mark>  src=&quot;https://unpkg.com/@aarongustafson/theme-switcher@1.2.0/define.js&quot;</mark>\n<mark>&gt;&lt;/script&gt;</mark>\n<mark>&lt;theme-switcher label=&quot;Color theme&quot;&gt;</mark> <mark>&lt;/theme-switcher&gt;</mark>"
 				}
 			],
 			"storybook": false,
